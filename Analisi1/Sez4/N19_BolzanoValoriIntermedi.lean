@@ -1,10 +1,11 @@
-import Mathlib
+import Analisi1.Sez1.N01_Completezza
 
 /-!
 # Nodo 19 · Teorema di Bolzano (degli zeri) e dei valori intermedi
 
+Dipende da: `N01_Completezza`.
 - `teorema_bolzano`: se `f` è continua su `[a, b]` con `f a ≤ 0` e `0 ≤ f b`, esiste `c ∈ [a, b]`
-  tale che `f c = 0`. Dimostrato direttamente con l'estremo superiore di `{x ∈ [a, b] | f x ≤ 0}`.
+  tale che `f c = 0`. Dimostrato direttamente con `completezza_sup` su `{x ∈ [a, b] | f x ≤ 0}`.
 - `teorema_valori_intermedi`: se `f` è continua su `[a, b]`, `f` assume tutti i valori compresi
   tra `f a` e `f b`.
 -/
@@ -22,9 +23,9 @@ theorem teorema_bolzano {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
   let S : Set ℝ := {x ∈ Icc a b | f x ≤ 0}
   have hne : S.Nonempty := ⟨a, left_mem_Icc.mpr hab, ha⟩
   have hbdd : BddAbove S := ⟨b, fun x hx => hx.1.2⟩
-  let c := sSup S
-  have hc_ge : a ≤ c := le_csSup hbdd ⟨left_mem_Icc.mpr hab, ha⟩
-  have hc_le : c ≤ b := csSup_le hne fun x hx => hx.1.2
+  obtain ⟨c, hc⟩ := completezza_sup hne hbdd
+  have hc_ge : a ≤ c := hc.1 ⟨left_mem_Icc.mpr hab, ha⟩
+  have hc_le : c ≤ b := hc.2 fun x hx => hx.1.2
   have hc_mem : c ∈ Icc a b := ⟨hc_ge, hc_le⟩
   have hfc_le : f c ≤ 0 := by
     by_contra hpos
@@ -33,10 +34,10 @@ theorem teorema_bolzano {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
       (hcont c hc_mem).tendsto.eventually (Ioi_mem_nhds hpos)
     rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
     obtain ⟨δ, hδ, h⟩ := hev
-    have hnot : ¬ (∀ x ∈ S, x ≤ c - δ) := fun hle => by linarith [csSup_le hne hle]
+    have hnot : ¬ (∀ x ∈ S, x ≤ c - δ) := fun hle => by linarith [hc.2 hle]
     push_neg at hnot
     obtain ⟨x, hxS, hx_gt⟩ := hnot
-    have hx_le : x ≤ c := le_csSup hbdd hxS
+    have hx_le : x ≤ c := hc.1 hxS
     have hdist : dist x c < δ := by
       rw [Real.dist_eq, abs_of_nonpos (by linarith)]; linarith
     linarith [h hdist hxS.1, hxS.2]
@@ -59,7 +60,7 @@ theorem teorema_bolzano {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
       linarith [min_le_left (c + δ / 2) b]
     have hfx : f x < 0 := h hdist hx_mem
     have hxS : x ∈ S := ⟨hx_mem, hfx.le⟩
-    linarith [le_csSup hbdd hxS]
+    linarith [hc.1 hxS]
   exact ⟨c, hc_mem, le_antisymm hfc_le hfc_ge⟩
 
 /-- Teorema dei valori intermedi: per ogni `y` compreso tra `f a` e `f b` (in qualsiasi ordine),

@@ -1,9 +1,11 @@
+import Analisi1.Sez1.N01_Completezza
 import Analisi1.Sez3.N15_PermanenzaSegno
 
 /-!
 # Nodo 16 · `f'(x₀) > 0 ⇒ crescente in x₀`
 
-Dipende da: `N15_PermanenzaSegno`.
+Dipende da: `N15_PermanenzaSegno` (per `crescente_in_x0` e `decrescente_in_x0`)
+e `N01_Completezza` (usato tramite `completezza_sup` nel lemma ponte `le_of_deriv_pos_on_Ioo`).
 Applicando la permanenza del segno al rapporto incrementale `(f x - f x₀) / (x - x₀)`
 si ottiene un intorno `(x₀ - δ, x₀ + δ)` in cui `f x < f x₀` per `x < x₀` e
 `f x₀ < f x` per `x > x₀`.
@@ -60,9 +62,9 @@ theorem le_of_deriv_pos_on_Ioo {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
   · let S : Set ℝ := {t ∈ Set.Icc a b | g a ≤ g t}
     have hne : S.Nonempty := ⟨a, Set.left_mem_Icc.mpr hlt.le, le_rfl⟩
     have hbdd : BddAbove S := ⟨b, fun t ht => ht.1.2⟩
-    let s := sSup S
-    have hs_ge : a ≤ s := le_csSup hbdd ⟨Set.left_mem_Icc.mpr hlt.le, le_rfl⟩
-    have hs_le : s ≤ b := csSup_le hne fun t ht => ht.1.2
+    obtain ⟨s, hs⟩ := completezza_sup hne hbdd
+    have hs_ge : a ≤ s := hs.1 ⟨Set.left_mem_Icc.mpr hlt.le, le_rfl⟩
+    have hs_le : s ≤ b := hs.2 fun t ht => ht.1.2
     have hgs : g a ≤ g s := by
       by_contra hlt_g
       push_neg at hlt_g
@@ -72,10 +74,10 @@ theorem le_of_deriv_pos_on_Ioo {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
       obtain ⟨δ, hδ, h⟩ := hopen
       have hnot : ¬ (∀ t ∈ S, t ≤ s - δ) := by
         intro hle
-        linarith [csSup_le hne hle]
+        linarith [hs.2 hle]
       push_neg at hnot
       obtain ⟨t, htS, ht_gt⟩ := hnot
-      have ht_le : t ≤ s := le_csSup hbdd htS
+      have ht_le : t ≤ s := hs.1 htS
       have hdist : dist t s < δ := by
         rw [Real.dist_eq, abs_of_nonpos (by linarith)]; linarith
       have : g t < g a := h hdist htS.1
@@ -84,43 +86,32 @@ theorem le_of_deriv_pos_on_Ioo {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
       by_contra hne_b
       have hs_lt_b : s < b := lt_of_le_of_ne hs_le hne_b
       by_cases hsa : s = a
-      · -- s = a: usiamo la continuità? No: per ogni ε ∈ (0, b-a), su [a+ε, b] ...
-        -- Scegliamo un punto t₀ ∈ (a, b) e mostriamo g a ≤ g t₀ usando c = sSup?
-        -- In realtà se s = a, g(t) < g(a) per ogni t ∈ (a, b].
-        -- Sia m = inf o prendiamo il primo punto con g(t) ≤ g(a) non funziona.
-        -- Per ogni t ∈ (a, b), per assurdo g t < g a, allora g a - g t > 0:
-        -- per continuità a destra in a, esiste r ∈ (a, b) con g r < g a.
-        -- Ma prendiamo S_r = {t ∈ [r, b] | g r ≤ g t}: qui a < r!
+      · -- s = a: assurdo perché g(t) < g(a) su (a, b]
         exfalso
         have hlt_all : ∀ t ∈ Set.Ioc a b, g t < g a := by
           intro t ht
           by_contra hge
           push_neg at hge
           have hmem : t ∈ S := ⟨⟨ht.1.le, ht.2⟩, hge⟩
-          have : t ≤ s := le_csSup hbdd hmem
+          have : t ≤ s := hs.1 hmem
           linarith [ht.1, hsa]
-        -- Fissiamo r = (a + b) / 2 e dimostriamo che g è crescente su [r, b] per lo stesso argomento:
-        -- prendiamo invece T = {t ∈ [a, b] | ∀ u ∈ [a, t], g a ≤ g u} — troppo lungo?
-        -- Più semplice: g(t) < g(a) per ogni t ∈ (a, b). Sia x₁ = (a + b) / 2.
-        -- Dimostriamo il lemma per ogni sottintervallo [c, b] con a < c < b:
-        -- se g(t) < g(c) ... no, basta sapere g(c) ≤ g(b) e poi mandare c → a⁺!
         have hsub : ∀ c ∈ Set.Ioo a b, g c ≤ g b := by
           intro c hc
           let Sc : Set ℝ := {t ∈ Set.Icc c b | g c ≤ g t}
           have hc_ne : Sc.Nonempty := ⟨c, Set.left_mem_Icc.mpr hc.2.le, le_rfl⟩
           have hc_bdd : BddAbove Sc := ⟨b, fun t ht => ht.1.2⟩
-          let sc := sSup Sc
-          have hsc_ge : c ≤ sc := le_csSup hc_bdd ⟨Set.left_mem_Icc.mpr hc.2.le, le_rfl⟩
-          have hsc_le : sc ≤ b := csSup_le hc_ne fun t ht => ht.1.2
+          obtain ⟨sc, hsc⟩ := completezza_sup hc_ne hc_bdd
+          have hsc_ge : c ≤ sc := hsc.1 ⟨Set.left_mem_Icc.mpr hc.2.le, le_rfl⟩
+          have hsc_le : sc ≤ b := hsc.2 fun t ht => ht.1.2
           have hgsc : g c ≤ g sc := by
             by_contra hlt_c; push_neg at hlt_c
             have ho := (hcont sc ⟨by linarith [hc.1], hsc_le⟩).tendsto.eventually (Iio_mem_nhds hlt_c)
             rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at ho
             obtain ⟨δ, hδ, h⟩ := ho
-            have hnot : ¬ (∀ t ∈ Sc, t ≤ sc - δ) := fun hle => by linarith [csSup_le hc_ne hle]
+            have hnot : ¬ (∀ t ∈ Sc, t ≤ sc - δ) := fun hle => by linarith [hsc.2 hle]
             push_neg at hnot
             obtain ⟨t, htS, ht_gt⟩ := hnot
-            have ht_le : t ≤ sc := le_csSup hc_bdd htS
+            have ht_le : t ≤ sc := hsc.1 htS
             have hdist : dist t sc < δ := by rw [Real.dist_eq, abs_of_nonpos (by linarith)]; linarith
             linarith [h hdist ⟨by linarith [hc.1, htS.1.1], htS.1.2⟩, htS.2]
           have hsc_eq : sc = b := by
@@ -134,9 +125,8 @@ theorem le_of_deriv_pos_on_Ioo {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
               rw [abs_of_pos (by linarith)]; linarith [min_le_left (sc + δ / 2) b]
             have hgt : g sc < g t := (hinc t ht_dist).2 ht_gt
             have ht_mem : t ∈ Sc := ⟨⟨by linarith, min_le_right _ _⟩, by linarith⟩
-            linarith [le_csSup hc_bdd ht_mem]
+            linarith [hsc.1 ht_mem]
           rwa [← hsc_eq]
-        -- Allora per ogni c ∈ (a, b), g c ≤ g b; inoltre per ogni c₁ < c₂ in (a, b), g c₁ ≤ g c₂
         have hstep : g ((a + b) / 2) < g b := by
           set c := (a + b) / 2
           have hc : c ∈ Set.Ioo a b := ⟨by dsimp [c]; linarith, by dsimp [c]; linarith⟩
@@ -150,24 +140,23 @@ theorem le_of_deriv_pos_on_Ioo {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
           have h1 : g c < g d := (hinc d hd_dist).2 hd_gt
           have h2 : g d ≤ g b := hsub d ⟨by linarith [hc.1], hd_lt⟩
           linarith
-        -- Prendendo c → a⁺: g c ≤ g ((a+b)/2) < g b ⇒ g a ≤ g ((a+b)/2) < g b, assurdo!
         have hle_mid : ∀ c ∈ Set.Ioo a ((a + b) / 2), g c ≤ g ((a + b) / 2) := by
           intro c hc
           let Sc : Set ℝ := {t ∈ Set.Icc c ((a + b) / 2) | g c ≤ g t}
           have hc_ne : Sc.Nonempty := ⟨c, Set.left_mem_Icc.mpr hc.2.le, le_rfl⟩
           have hc_bdd : BddAbove Sc := ⟨(a + b) / 2, fun t ht => ht.1.2⟩
-          let sc := sSup Sc
-          have hsc_ge : c ≤ sc := le_csSup hc_bdd ⟨Set.left_mem_Icc.mpr hc.2.le, le_rfl⟩
-          have hsc_le : sc ≤ (a + b) / 2 := csSup_le hc_ne fun t ht => ht.1.2
+          obtain ⟨sc, hsc⟩ := completezza_sup hc_ne hc_bdd
+          have hsc_ge : c ≤ sc := hsc.1 ⟨Set.left_mem_Icc.mpr hc.2.le, le_rfl⟩
+          have hsc_le : sc ≤ (a + b) / 2 := hsc.2 fun t ht => ht.1.2
           have hgsc : g c ≤ g sc := by
             by_contra hlt_c; push_neg at hlt_c
             have ho := (hcont sc ⟨by linarith [hc.1], by linarith⟩).tendsto.eventually (Iio_mem_nhds hlt_c)
             rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at ho
             obtain ⟨δ, hδ, h⟩ := ho
-            have hnot : ¬ (∀ t ∈ Sc, t ≤ sc - δ) := fun hle => by linarith [csSup_le hc_ne hle]
+            have hnot : ¬ (∀ t ∈ Sc, t ≤ sc - δ) := fun hle => by linarith [hsc.2 hle]
             push_neg at hnot
             obtain ⟨t, htS, ht_gt⟩ := hnot
-            have ht_le : t ≤ sc := le_csSup hc_bdd htS
+            have ht_le : t ≤ sc := hsc.1 htS
             have hdist : dist t sc < δ := by rw [Real.dist_eq, abs_of_nonpos (by linarith)]; linarith
             linarith [h hdist ⟨by linarith [hc.1, htS.1.1], by linarith [htS.1.2]⟩, htS.2]
           have hsc_eq : sc = (a + b) / 2 := by
@@ -181,7 +170,7 @@ theorem le_of_deriv_pos_on_Ioo {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
               rw [abs_of_pos (by linarith)]; linarith [min_le_left (sc + δ / 2) ((a + b) / 2)]
             have hgt : g sc < g t := (hinc t ht_dist).2 ht_gt
             have ht_mem : t ∈ Sc := ⟨⟨by linarith, min_le_right _ _⟩, by linarith⟩
-            linarith [le_csSup hc_bdd ht_mem]
+            linarith [hsc.1 ht_mem]
           rwa [← hsc_eq]
         have hga_le : g a ≤ g ((a + b) / 2) := by
           have htend : Tendsto g (nhdsWithin a (Set.Ioo a ((a + b) / 2))) (nhds (g a)) :=
@@ -203,7 +192,7 @@ theorem le_of_deriv_pos_on_Ioo {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
           rw [abs_of_pos (by linarith)]; linarith [min_le_left (s + δ / 2) b]
         have hgt : g s < g t := (hinc t ht_dist).2 ht_gt
         have ht_mem : t ∈ S := ⟨⟨by linarith, min_le_right _ _⟩, by linarith⟩
-        linarith [le_csSup hbdd ht_mem]
+        linarith [hs.1 ht_mem]
     rwa [← hs_eq]
 
 end Analisi1

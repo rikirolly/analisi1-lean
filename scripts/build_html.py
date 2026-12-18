@@ -38,7 +38,7 @@ NODES = [
      "lines": ["Bernoulli ⇒", "aⁿ, ⁿ√a, aⁿ/n!"],
      "title": "Disuguaglianza di Bernoulli e limiti notevoli",
      "statement": "Per x ≥ -1 e n ∈ ℕ: 1 + n·x ≤ (1 + x)ⁿ. Da questa seguono: aⁿ → +∞ (a > 1), aⁿ → 0 (|a| < 1), a^(1/n) → 1 (a > 0) e aⁿ/n! → 0 (∀ a ∈ ℝ).",
-     "note": "Dimostrazione elementare per induzione su n e teoremi di confronto."},
+     "note": "La disuguaglianza di Bernoulli è puramente induttiva; i limiti aⁿ → +∞, aⁿ → 0 e aⁿ/n! → 0 usano proprieta_archimedea (N02)."},
     {"id": "N05", "file": "Analisi1/Sez1/N05_MonotonaRegolare.lean", "sez": 1, "cat": "green",
      "x": 266, "y": 144, "w": 210, "h": 62,
      "lines": ["Monotona ⇒", "regolare"],
@@ -100,7 +100,7 @@ NODES = [
      "lines": ["Tappa-buchi,", "Taylor–Lagrange"],
      "title": "Teorema tappa-buchi e Taylor con resto di Lagrange",
      "statement": "Tappa-buchi: se f continua in x₀, derivabile in un intorno forato e f'(x) → L, allora f'(x₀) = L. Taylor–Lagrange: f(b) = Tₙ(f, a)(b) + f^(n+1)(c)·(b - a)^(n+1)/(n+1)! per qualche c ∈ (a, b).",
-     "note": "Tappa-buchi usa Lagrange (N10); Taylor–Lagrange applica Rolle (N09) a Φ(t) = f(b) - Tₙ(f, t)(b) - K·(b - t)^(n+1)."},
+     "note": "Tappa-buchi usa Lagrange (N10); Taylor–Lagrange importa e chiama direttamente teorema_rolle (N09) su Φ(t) = f(b) - Tₙ(f, t)(b) - K·(b - t)^(n+1)."},
 
     # Sezione 3 · dal segno del rapporto incrementale
     {"id": "N15", "file": "Analisi1/Sez3/N15_PermanenzaSegno.lean", "sez": 3, "cat": "orange",
@@ -114,13 +114,13 @@ NODES = [
      "lines": ["f'(x₀) > 0 ⇒", "crescente in x₀"],
      "title": "Crescenza locale in x₀ da f'(x₀) > 0",
      "statement": "Se f'(x₀) > 0 esiste δ > 0 tale che f(x) < f(x₀) per x ∈ (x₀ - δ, x₀) e f(x₀) < f(x) per x ∈ (x₀, x₀ + δ). Include il lemma ponte le_of_deriv_pos_on_Ioo.",
-     "note": "Applica la permanenza del segno (N15) al rapporto incrementale (f(x) - f(x₀)) / (x - x₀)."},
+     "note": "crescente_in_x0 applica la permanenza del segno (N15) al rapporto incrementale; il lemma ponte le_of_deriv_pos_on_Ioo usa completezza_sup (N01)."},
     {"id": "N17", "file": "Analisi1/Sez3/N17_TaylorPeano.lean", "sez": 3, "cat": "red",
      "x": 512, "y": 492, "w": 210, "h": 62,
      "lines": ["Taylor–Peano ⇒", "test pari/dispari"],
      "title": "Formula di Taylor–Peano e test pari/dispari",
      "statement": "(f(x) - Tₙ(f, x₀)(x)) / (x - x₀)ⁿ → 0 per x → x₀. Se f'(x₀) = … = f^(n-1)(x₀) = 0 e f^(n)(x₀) ≠ 0: n pari ⇒ estremo locale stretto; n dispari ⇒ crescenza/decrescenza locale (flesso se n ≥ 3).",
-     "note": "Induzione su n usando le_of_deriv_pos_on_Ioo (N16) e permanenza del segno (N15) per il test pari/dispari."},
+     "note": "Induzione su n usando le_of_deriv_pos_on_Ioo (N16); i test pari/dispari importano e chiamano direttamente permanenza_segno_pos_delta (N15)."},
     {"id": "N18", "file": "Analisi1/Sez3/N18_ConvessaInX0.lean", "sez": 3, "cat": "red",
      "x": 758, "y": 492, "w": 210, "h": 62,
      "lines": ["f''(x₀) > 0 ⇒", "convessa in x₀"],
@@ -134,7 +134,7 @@ NODES = [
      "lines": ["Bolzano ⇒", "valori intermedi"],
      "title": "Teorema di Bolzano e dei valori intermedi",
      "statement": "Se f è continua su [a, b] con f(a) ≤ 0 ≤ f(b), esiste c ∈ [a, b] con f(c) = 0. Di conseguenza, f assume ogni valore compreso tra f(a) e f(b).",
-     "note": "Bolzano è dimostrato tramite c = sup {x ∈ [a, b] | f(x) ≤ 0}."},
+     "note": "Bolzano è dimostrato tramite completezza_sup (N01) applicato a {x ∈ [a, b] | f(x) ≤ 0}."},
     {"id": "N20", "file": "Analisi1/Sez4/N20_MediaIntegrale.lean", "sez": 4, "cat": "teal",
      "x": 266, "y": 622, "w": 210, "h": 62,
      "lines": ["Media", "integrale"],
@@ -158,13 +158,13 @@ NODES = [
      "lines": ["Heine–Cantor"],
      "title": "Teorema di Heine–Cantor",
      "statement": "Ogni funzione continua su un intervallo chiuso e limitato [a, b] è uniformemente continua su [a, b] (fornisce anche la forma esplicita ε–δ).",
-     "note": "Dimostrazione per assurdo tramite compattezza sequenziale di [a, b]."},
+     "note": "Dimostrazione per assurdo che chiama direttamente bolzano_weierstrass (N06) per estrarre una sottosuccessione convergente."},
     {"id": "N24", "file": "Analisi1/Sez4/N24_ContinuaIntegrabile.lean", "sez": 4, "cat": "teal",
      "x": 266, "y": 710, "w": 210, "h": 62,
      "lines": ["Continua ⇒", "integrabile"],
      "title": "Funzione continua ⇒ integrabile (Darboux)",
      "statement": "Per ogni f continua su [a, b] e ogni ε > 0 esiste una partizione uniforme in n parti con S(f, n) - s(f, n) < ε (integrabilità di Darboux). Include anche il ponte a IntervalIntegrable di Mathlib.",
-     "note": "La stima sull'oscillazione in ogni sottointervallo segue direttamente da heine_cantor_eps_delta (N23)."},
+     "note": "Usa proprieta_archimedea (N02) per scegliere il passo, teorema_weierstrass (N08) per max e min sui sottointervalli e heine_cantor_eps_delta (N23) per limitarne l'oscillazione."},
     {"id": "N25", "file": "Analisi1/Sez4/N25_VariabiliSeparabili.lean", "sez": 4, "cat": "purple",
      "x": 512, "y": 710, "w": 210, "h": 62,
      "lines": ["Variabili", "separabili"],
@@ -188,53 +188,22 @@ NODES = [
      "lines": ["Wronskiano ⇒", "2 soluzioni base"],
      "title": "Wronskiano ⇒ base di 2 soluzioni",
      "statement": "Per y'' + p y' + q y = 0 su [a, b]: identità di Abel–Liouville W' = -p·W; W(x₀) ≠ 0 ⇒ W ≠ 0 ovunque, indipendenza lineare, e ogni soluzione si scrive in modo unico come c₁y₁ + c₂y₂.",
-     "note": "L'unicità del problema di Cauchy omogeneo è dimostrata in modo autocontenuto con l'energia E = z² + (z')²."},
+     "note": "L'identità di Abel e la stima sull'energia E = z² + (z')² usano esplicitamente costante_di_deriv_zero, decrescente_di_deriv_nonpos e crescente_di_deriv_nonneg (N11)."},
     {"id": "N29", "file": "Analisi1/Sez4/N29_Forzate.lean", "sez": 4, "cat": "purple",
      "x": 266, "y": 906, "w": 210, "h": 62,
      "lines": ["Forzate:", "y_p = x^μ q e^(γx)"],
      "title": "Soluzioni particolari forzate y_p = x^μ q(x) e^(γx)",
      "statement": "Per a y'' + b y' + c y = P(x) e^(γx) (a ≠ 0), con μ ∈ {0, 1, 2} molteplicità di γ come radice caratteristica, esiste un polinomio q ∈ ℝ[X] tale che y_p(x) = x^μ q(x) e^(γx) è soluzione particolare. La soluzione generale è y_p + c₁y₁ + c₂y₂.",
-     "note": "Dimostrato per tutti i gradi d di P usando l'operatore differenziale coniugato L_γ e la base del Wronskiano (N28)."},
+     "note": "Il principio di sovrapposizione usa wronskiano_base_soluzioni (N28); l'esistenza di y_p = x^μ q e^(γx) è algebrica (operatore L_γ su ℝ[X])."},
     {"id": "N30", "file": "Analisi1/Sez4/N30_Picard.lean", "sez": 4, "cat": "purple",
      "x": 512, "y": 906, "w": 210, "h": 62,
      "lines": ["Lipschitz ⇒", "unicità (Picard)"],
      "title": "Condizione di Lipschitz ⇒ unicità (Picard–Lindelöf)",
      "statement": "Se f(t, y) è L-Lipschitziana in y, il problema di Cauchy y' = f(t, y), y(t₀) = y₀ ammette al più una soluzione su [a, b] (avanti e indietro nel tempo).",
-     "note": "Dimostrata via lemma integrale di Grönwall (incluso nello stesso file). Nota: nel diagramma l'arco N29 → N30 segue l'ordine di presentazione delle EDO; dal punto di vista fondazionale Picard fonda l'unicità generale."},
+     "note": "Ramo parallelo a Wronskiano/Forzate (rimossa la falsa freccia N29 → N30): il lemma di Grönwall e l'unicità usano decrescente_di_deriv_nonpos (N11), continua_funzione_integrale e teorema_fondamentale_calcolo (N21) e teorema_torricelli_barrow (N22)."},
 ]
 
-# Archi del diagramma (tutti fedeli all'immagine; più nota per l'arco extra N08 -> N20 usato davvero in Lean)
-EDGES = [
-    ("N01", "N02", "main"),
-    ("N02", "N03", "main"),
-    ("N01", "N05", "main"),
-    ("N05", "N06", "main"),
-    ("N05", "N07", "main"),
-    ("N04", "N07", "main"),
-    ("N06", "N08", "main"),
-    ("N08", "N09", "main"),
-    ("N09", "N10", "main"),
-    ("N10", "N11", "main"),
-    ("N09", "N12", "main"),
-    ("N12", "N13", "main"),
-    ("N10", "N14", "main"),
-    ("N15", "N16", "main"),
-    ("N16", "N17", "main"),
-    ("N17", "N18", "main"),
-    ("N19", "N20", "main"),
-    ("N20", "N21", "main"),
-    ("N21", "N22", "main"),
-    ("N11", "N22", "curve"),
-    ("N23", "N24", "main"),
-    ("N22", "N25", "main"),
-    ("N22", "N26", "main"),
-    ("N26", "N27", "main"),
-    ("N28", "N29", "main"),
-    ("N29", "N30", "main"),
-    # Arco extra di dipendenza reale in Lean (tratteggiato nel grafo)
-    ("N08", "N20", "extra"),
-]
-
+# Archi calcolati AUTOMATICAMENTE dagli `import Analisi1...` reali nei file .lean
 SECTIONS = [
     {"id": 1, "y": 24, "x": 200, "label": "1 · dalla completezza di ℝ"},
     {"id": 2, "y": 252, "x": 200, "label": "2 · da Weierstrass alle derivate"},
@@ -245,36 +214,78 @@ SECTIONS = [
 decl_re = re.compile(r'^(?:private\s+)?(?:noncomputable\s+)?(theorem|lemma|def)\s+([A-Za-z0-9_]+)', re.MULTILINE)
 import_re = re.compile(r'^import\s+(Analisi1\.[A-Za-z0-9_.]+)', re.MULTILINE)
 
+nodes_by_module = {n["file"].replace("/", ".").removesuffix(".lean"): n for n in NODES}
+raw_code = {}
+decls_by_id = {}
+
+for n in NODES:
+    p = ROOT / n["file"]
+    code = p.read_text(encoding="utf-8")
+    raw_code[n["id"]] = code
+    decls_by_id[n["id"]] = [
+        {"kind": m.group(1), "name": m.group(2)} for m in decl_re.finditer(code)
+    ]
+
+# Archi principali della spina dorsale (sempre solidi); gli altri archi cross-sezione/extra sono tratteggiati
+CORE_EDGES = {
+    ("N01", "N02"), ("N02", "N03"), ("N01", "N05"), ("N05", "N06"), ("N05", "N07"), ("N04", "N07"),
+    ("N06", "N08"), ("N08", "N09"), ("N09", "N10"), ("N10", "N11"), ("N09", "N12"), ("N12", "N13"), ("N10", "N14"),
+    ("N15", "N16"), ("N16", "N17"), ("N17", "N18"),
+    ("N19", "N20"), ("N20", "N21"), ("N21", "N22"), ("N11", "N22"),
+    ("N23", "N24"), ("N22", "N25"), ("N22", "N26"), ("N26", "N27"),
+    ("N28", "N29"),
+}
+
+EDGES = []
 data_nodes = []
 total_theorems = 0
 total_lines = 0
 sorry_count = 0
 
 for n in NODES:
-    p = ROOT / n["file"]
-    code = p.read_text(encoding="utf-8")
+    code = raw_code[n["id"]]
     lines_cnt = len(code.splitlines())
     total_lines += lines_cnt
     if re.search(r'\b(sorry|admit|axiom)\b', code):
         sorry_count += 1
-    decls = [{"kind": m.group(1), "name": m.group(2)} for m in decl_re.finditer(code)]
+    decls = decls_by_id[n["id"]]
     total_theorems += sum(1 for d in decls if d["kind"] in ("theorem", "lemma"))
     imports = import_re.findall(code)
     module_name = n["file"].replace("/", ".").removesuffix(".lean")
+    used_map = {}
+    for imp in imports:
+        src_node = nodes_by_module.get(imp)
+        if not src_node:
+            continue
+        src_id = src_node["id"]
+        hits = [
+            d["name"] for d in decls_by_id[src_id]
+            if re.search(r'\b' + re.escape(d["name"]) + r'\b', code)
+        ]
+        used_map[src_id] = hits
+        if (src_id, n["id"]) == ("N11", "N22"):
+            kind = "curve"
+        elif (src_id, n["id"]) in CORE_EDGES:
+            kind = "main"
+        else:
+            kind = "extra"
+        EDGES.append((src_id, n["id"], kind, hits))
     item = dict(n)
     item["module"] = module_name
     item["code"] = code
     item["lineCount"] = lines_cnt
     item["decls"] = decls
     item["imports"] = imports
+    item["usedFrom"] = used_map
     data_nodes.append(item)
 
 payload = {
     "nodes": data_nodes,
-    "edges": [{"from": a, "to": b, "kind": k} for a, b, k in EDGES],
+    "edges": [{"from": a, "to": b, "kind": k, "uses": u} for a, b, k, u in EDGES],
     "sections": SECTIONS,
     "stats": {
         "nodeCount": len(data_nodes),
+        "edgeCount": len(EDGES),
         "theoremCount": total_theorems,
         "lineCount": total_lines,
         "sorryCount": sorry_count,
@@ -598,7 +609,7 @@ pre.lean {
         <option value="3">Sez. 3 · Rapporto incrementale (4)</option>
         <option value="4">Sez. 4 · Integrali ed EDO (12)</option>
       </select>
-      <button class="ctrl" id="toggleExtra" title="Mostra/nascondi dipendenza reale Weierstrass → Media integrale">Archi reali</button>
+      <button class="ctrl" id="toggleExtra" title="Mostra/nascondi archi di dipendenza aggiuntivi estratti dagli import Lean">Tutti gli archi</button>
       <button class="ctrl" id="themeBtn">Tema scuro</button>
     </div>
   </header>
@@ -644,18 +655,18 @@ const byId = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
 const parents = {}, children = {};
 DATA.nodes.forEach(n => { parents[n.id] = []; children[n.id] = []; });
 DATA.edges.forEach(e => {
-  parents[e.to].push({ id: e.from, kind: e.kind });
-  children[e.from].push({ id: e.to, kind: e.kind });
+  parents[e.to].push({ id: e.from, kind: e.kind, uses: e.uses || [] });
+  children[e.from].push({ id: e.to, kind: e.kind, uses: e.uses || [] });
 });
 
 let selectedId = "N01";
 let highlightMode = "direct"; // direct | ancestors | descendants
-let showExtra = true;
+let showExtra = false;
 let searchTerm = "";
 let sezFilter = "all";
 
 document.getElementById("subtitle").textContent =
-  `${DATA.stats.nodeCount} moduli · ${DATA.stats.theoremCount} teoremi/lemmi · ${DATA.stats.lineCount} righe Lean · Mathlib ${DATA.stats.mathlibVersion}`;
+  `${DATA.stats.nodeCount} moduli · ${DATA.stats.edgeCount} archi Lean reali · ${DATA.stats.theoremCount} teoremi/lemmi · ${DATA.stats.lineCount} righe · Mathlib ${DATA.stats.mathlibVersion}`;
 document.getElementById("verify-pill").textContent =
   DATA.stats.sorryCount === 0
     ? `✓ Build ok · 0 sorry · assiomi standard`
@@ -678,10 +689,24 @@ function edgePath(e) {
     return `M ${x1} ${y1} C 1052 ${y1 + 55}, 1052 ${y2 - 55}, ${x2} ${y2}`;
   }
   if (e.kind === "extra") {
-    // Arco sottile Weierstrass (N08) -> Media integrale (N20)
-    const x1 = a.x + a.w * 0.12, y1 = a.y + a.h;
-    const x2 = b.x + b.w * 0.16, y2 = b.y;
-    return `M ${x1} ${y1} C 14 440, 220 555, ${x2} ${y2}`;
+    const key = `${e.from}->${e.to}`;
+    const custom = {
+      "N02->N04": `M ${a.x + a.w * 0.72} ${a.y} Q 617 8, ${b.x + b.w * 0.28} ${b.y}`,
+      "N09->N14": `M ${a.x + a.w * 0.85} ${a.y + a.h} Q 495 352, ${b.x + b.w * 0.15} ${b.y}`,
+      "N15->N17": `M ${a.x + a.w * 0.72} ${a.y} Q 371 452, ${b.x + b.w * 0.28} ${b.y}`,
+      "N01->N16": `M ${a.x} ${a.y + a.h * 0.5} C -6 220, -6 472, ${b.x} ${b.y + b.h * 0.18}`,
+      "N01->N19": `M ${a.x + 8} ${a.y + a.h} C -8 280, -8 460, ${b.x} ${b.y + b.h * 0.5}`,
+      "N08->N20": `M ${a.x + a.w * 0.12} ${a.y + a.h} C 14 440, 220 555, ${b.x + b.w * 0.16} ${b.y}`,
+      "N06->N23": `M ${a.x + 14} ${a.y + a.h} C -4 390, -4 585, ${b.x} ${b.y + b.h * 0.5}`,
+      "N02->N24": `M ${a.x + a.w} ${a.y + 8} C 1030 22, 1020 580, ${b.x + b.w * 0.5} ${b.y}`,
+      "N08->N24": `M ${a.x + a.w * 0.55} ${a.y + a.h} C 185 450, 250 580, ${b.x + b.w * 0.22} ${b.y}`,
+      "N11->N28": `M ${a.x + a.w * 0.92} ${a.y + a.h} C 1038 560, 1038 880, ${b.x + b.w * 0.5} ${b.y + b.h}`,
+      "N11->N30": `M ${a.x + a.w * 0.96} ${a.y + a.h} C 1046 580, 1046 937, ${b.x + b.w} ${b.y + b.h * 0.5}`,
+      "N21->N30": `M ${a.x + a.w * 0.42} ${a.y + a.h} C 495 790, 495 860, ${b.x + b.w * 0.42} ${b.y}`,
+      "N22->N30": `M ${a.x + a.w * 0.25} ${a.y + a.h} C 745 815, 725 885, ${b.x + b.w * 0.85} ${b.y}`,
+    };
+    if (custom[key]) return custom[key];
+    return `M ${a.x + a.w / 2} ${a.y + a.h} C ${a.x + a.w / 2} ${(a.y + b.y) / 2}, ${b.x + b.w / 2} ${(a.y + b.y) / 2}, ${b.x + b.w / 2} ${b.y}`;
   }
   const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
   const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
@@ -710,7 +735,6 @@ function collectAncestors(id) {
   while (stack.length) {
     const cur = stack.pop();
     for (const p of parents[cur]) {
-      if (p.kind === "extra" && !showExtra) continue;
       if (!seen.has(p.id)) { seen.add(p.id); stack.push(p.id); }
     }
   }
@@ -723,7 +747,6 @@ function collectDescendants(id) {
   while (stack.length) {
     const cur = stack.pop();
     for (const c of children[cur]) {
-      if (c.kind === "extra" && !showExtra) continue;
       if (!seen.has(c.id)) { seen.add(c.id); stack.push(c.id); }
     }
   }
@@ -747,8 +770,8 @@ function renderGraph() {
   } else if (highlightMode === "descendants") {
     desc = collectDescendants(selectedId);
   } else {
-    for (const p of parents[selectedId]) if (p.kind !== "extra" || showExtra) anc.add(p.id);
-    for (const c of children[selectedId]) if (c.kind !== "extra" || showExtra) desc.add(c.id);
+    for (const p of parents[selectedId]) anc.add(p.id);
+    for (const c of children[selectedId]) desc.add(c.id);
   }
 
   const q = searchTerm.trim().toLowerCase();
@@ -762,24 +785,23 @@ function renderGraph() {
   }
 
   for (const e of DATA.edges) {
-    if (e.kind === "extra" && !showExtra) continue;
-    let cls = "edge-path";
-    let mk = "url(#arr)";
-    if (e.kind === "extra") cls += " extra";
     const isUp = (highlightMode === "ancestors")
       ? ((anc.has(e.to) || e.to === selectedId) && anc.has(e.from))
       : (e.to === selectedId && anc.has(e.from));
     const isDown = (highlightMode === "descendants")
       ? ((desc.has(e.from) || e.from === selectedId) && desc.has(e.to))
       : (e.from === selectedId && desc.has(e.to));
+    // Nasconde gli archi extra solo se showExtra è false E non incidono sul nodo selezionato
+    if (e.kind === "extra" && !showExtra && !isUp && !isDown) continue;
+    let cls = "edge-path";
+    let mk = "url(#arr)";
+    if (e.kind === "extra") cls += " extra";
     if (isUp) { cls += " hi-up"; mk = "url(#arr-up)"; }
     else if (isDown) { cls += " hi-down"; mk = "url(#arr-down)"; }
     else if (q || sezFilter !== "all" || highlightMode !== "direct") { cls += " dim"; }
     const p = el("path", { d: edgePath(e), class: cls, "marker-end": mk }, le);
-    if (e.kind === "extra") {
-      const tt = el("title", {}, p);
-      tt.textContent = "Dipendenza reale usata in Lean: teorema_weierstrass → teorema_media_integrale";
-    }
+    const tt = el("title", {}, p);
+    tt.textContent = `${e.from} → ${e.to}` + (e.uses && e.uses.length ? `: usa ${e.uses.join(", ")}` : "");
   }
 
   for (const n of DATA.nodes) {
@@ -887,16 +909,22 @@ function renderDetail() {
   const idx = DATA.nodes.findIndex(x => x.id === n.id);
   const prev = idx > 0 ? DATA.nodes[idx - 1] : null;
   const next = idx < DATA.nodes.length - 1 ? DATA.nodes[idx + 1] : null;
-  const up = parents[n.id].filter(e => e.kind !== "extra" || showExtra);
-  const down = children[n.id].filter(e => e.kind !== "extra" || showExtra);
+  const up = parents[n.id];
+  const down = children[n.id];
   const ancCount = collectAncestors(n.id).size;
   const descCount = collectDescendants(n.id).size;
 
   const upHtml = up.length
-    ? up.map(e => `<button class="dep-btn up" data-jump="${e.id}">${e.id} · ${byId[e.id].lines.join(" ")}${e.kind === "extra" ? " *" : ""}</button>`).join("")
+    ? up.map(e => {
+        const useTitle = e.uses && e.uses.length ? ` title="Usa: ${escapeHtml(e.uses.join(", "))}"` : "";
+        return `<button class="dep-btn up" data-jump="${e.id}"${useTitle}>${e.id} · ${byId[e.id].lines.join(" ")}${e.kind === "extra" ? " *" : ""}</button>`;
+      }).join("")
     : `<span style="font-size:12px;color:var(--muted)">Nessuna (nodo radice)</span>`;
   const downHtml = down.length
-    ? down.map(e => `<button class="dep-btn down" data-jump="${e.id}">${e.id} · ${byId[e.id].lines.join(" ")}${e.kind === "extra" ? " *" : ""}</button>`).join("")
+    ? down.map(e => {
+        const useTitle = e.uses && e.uses.length ? ` title="Usato via: ${escapeHtml(e.uses.join(", "))}"` : "";
+        return `<button class="dep-btn down" data-jump="${e.id}"${useTitle}>${e.id} · ${byId[e.id].lines.join(" ")}${e.kind === "extra" ? " *" : ""}</button>`;
+      }).join("")
     : `<span style="font-size:12px;color:var(--muted)">Nessuna (foglia)</span>`;
 
   const declHtml = n.decls.map(d =>
@@ -995,7 +1023,6 @@ document.getElementById("toggleExtra").addEventListener("click", e => {
   renderGraph();
   renderDetail();
 });
-document.getElementById("toggleExtra").classList.toggle("active", showExtra);
 document.getElementById("themeBtn").addEventListener("click", e => {
   const dark = document.documentElement.getAttribute("data-theme") === "dark";
   document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");

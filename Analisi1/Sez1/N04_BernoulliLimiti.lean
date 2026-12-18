@@ -1,9 +1,10 @@
-import Mathlib
+import Analisi1.Sez1.N02_Archimede
 
 /-!
 # Nodo 4 · Disuguaglianza di Bernoulli e limiti notevoli `aⁿ`, `ⁿ√a`, `aⁿ/n!`
 
-Nessuna dipendenza da altri nodi della mappa (usa solo induzione e campi ordinati).
+Dipende da: `N02_Archimede` (la disuguaglianza di Bernoulli è puramente induttiva;
+i limiti `aⁿ → +∞`, `aⁿ → 0`, `aⁿ/n! → 0` usano `proprieta_archimedea`).
 -/
 
 open Filter Topology
@@ -31,7 +32,7 @@ theorem limite_potenza_gt_one {a : ℝ} (ha : 1 < a) :
     Tendsto (fun n : ℕ => a ^ n) atTop atTop := by
   refine tendsto_atTop.mpr fun M => ?_
   have hh : 0 < a - 1 := by linarith
-  obtain ⟨N, hN⟩ := exists_nat_gt ((M - 1) / (a - 1))
+  obtain ⟨N, hN⟩ := proprieta_archimedea ((M - 1) / (a - 1))
   refine eventually_atTop.mpr ⟨N, fun n hn => ?_⟩
   have hbern : 1 + (n : ℝ) * (a - 1) ≤ a ^ n := by
     simpa using disuguaglianza_bernoulli (x := a - 1) (by linarith) n
@@ -105,7 +106,7 @@ theorem limite_potenza_su_fattoriale (a : ℝ) :
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
     simp [Nat.ne_of_gt hn]
-  · obtain ⟨k, hk⟩ := exists_nat_gt |a|
+  · obtain ⟨k, hk⟩ := proprieta_archimedea |a|
     have hk_pos : (0 : ℝ) < k := lt_trans (abs_pos.mpr h0) hk
     set r : ℝ := |a| / k
     have hr_nonneg : 0 ≤ r := by positivity

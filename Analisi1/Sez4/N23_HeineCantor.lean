@@ -1,10 +1,11 @@
-import Mathlib
+import Analisi1.Sez1.N06_BolzanoWeierstrass
 
 /-!
 # Nodo 23 · Teorema di Heine–Cantor (uniforme continuità su un compatto)
 
+Dipende da: `N06_BolzanoWeierstrass`.
 Ogni funzione continua su un intervallo chiuso e limitato `[a, b]` è uniformemente continua su `[a, b]`.
-Dimostrazione classica per assurdo tramite compattezza sequenziale (sottosuccessione convergente).
+Dimostrazione classica per assurdo tramite `bolzano_weierstrass`.
 -/
 
 open Filter Topology Set
@@ -23,7 +24,16 @@ theorem teorema_heine_cantor {f : ℝ → ℝ} {a b : ℝ}
       dist x y < 1 / ((n : ℝ) + 1) ∧ ε ≤ dist (f x) (f y) :=
     fun n => hfail (1 / ((n : ℝ) + 1)) (by positivity)
   choose x hx y hy hdist hfdist using hex
-  obtain ⟨c, hc, φ, hφ, hx_lim⟩ := isCompact_Icc.tendsto_subseq hx
+  have hxbdd : ∃ M : ℝ, ∀ n : ℕ, |x n| ≤ M := by
+    refine ⟨max |a| |b|, fun n => ?_⟩
+    rw [abs_le]
+    have h1 := hx n
+    constructor
+    · linarith [neg_abs_le a, le_max_left |a| |b|, h1.1]
+    · linarith [le_abs_self b, le_max_right |a| |b|, h1.2]
+  obtain ⟨φ, hφ, c, hx_lim⟩ := bolzano_weierstrass hxbdd
+  have hc : c ∈ Icc a b :=
+    isClosed_Icc.mem_of_tendsto hx_lim (Eventually.of_forall fun k => hx (φ k))
   have hgap : Tendsto (fun k : ℕ => dist (x (φ k)) (y (φ k))) atTop (nhds 0) := by
     have hinv : Tendsto (fun k : ℕ => (1 : ℝ) / (((φ k : ℕ) : ℝ) + 1)) atTop (nhds 0) :=
       (tendsto_const_nhds (x := (1 : ℝ))).div_atTop

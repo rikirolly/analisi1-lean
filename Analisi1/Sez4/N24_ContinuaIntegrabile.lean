@@ -1,13 +1,15 @@
+import Analisi1.Sez1.N02_Archimede
+import Analisi1.Sez2.N08_Weierstrass
 import Analisi1.Sez4.N23_HeineCantor
 
 /-!
 # Nodo 24 · Funzione continua ⇒ integrabile (secondo Darboux e Riemann/IntervalIntegrable)
 
-Dipende da: `N23_HeineCantor`.
-Dimostriamo esplicitamente, a partire da `heine_cantor_eps_delta`, che per ogni `ε > 0`
-esiste una partizione uniforme di `[a, b]` in `n` sottointervalli tale che la differenza tra
-somma superiore e somma inferiore di Darboux è `< ε` (`continua_darboux_integrabile`),
-e ne deriviamo anche l'integrabilità su `[a, b]` (`continua_intervalIntegrable`).
+Dipende da: `N02_Archimede` (`proprieta_archimedea`), `N08_Weierstrass` (`teorema_weierstrass`
+per massimo e minimo raggiunti su ogni sottointervallo) e `N23_HeineCantor` (`heine_cantor_eps_delta`).
+Dimostriamo esplicitamente che per ogni `ε > 0` esiste una partizione uniforme di `[a, b]` in
+`n` sottointervalli tale che la differenza tra somma superiore e somma inferiore di Darboux è `< ε`
+(`continua_darboux_integrabile`), e includiamo il ponte verso `IntervalIntegrable` di Mathlib.
 -/
 
 open Set Finset MeasureTheory
@@ -45,7 +47,7 @@ theorem continua_darboux_integrabile {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ 
     simp [sommaSuperiore, sommaInferiore, hε]
   · have hba_pos : 0 < b - a := by linarith
     obtain ⟨δ, hδ, huc⟩ := heine_cantor_eps_delta hf (ε / (2 * (b - a))) (by positivity)
-    obtain ⟨n, hn⟩ := exists_nat_gt ((b - a) / δ)
+    obtain ⟨n, hn⟩ := proprieta_archimedea ((b - a) / δ)
     have hn_pos_R : (0 : ℝ) < n := lt_trans (by positivity) hn
     have hn_pos : 0 < n := Nat.cast_pos.mp hn_pos_R
     have hstep_lt : (b - a) / n < δ := by
@@ -74,23 +76,27 @@ theorem continua_darboux_integrabile {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ 
         exact ⟨le_trans hlo hx.1, le_trans hx.2 hhi⟩
       have hlen : nodoUniforme a b n (k + 1) - nodoUniforme a b n k = (b - a) / n := by
         unfold nodoUniforme; push_cast; ring
-      have hne_sub : (subIntervallo a b n k).Nonempty :=
-        ⟨nodoUniforme a b n k, left_mem_Icc.mpr (by linarith [div_pos hba_pos hn_pos_R])⟩
-      have hcomp_sub : IsCompact (f '' subIntervallo a b n k) :=
-        isCompact_Icc.image_of_continuousOn (hf.mono hsub_Icc)
-      have hmem_sup : sSup (f '' subIntervallo a b n k) ∈ f '' subIntervallo a b n k :=
-        hcomp_sub.sSup_mem (hne_sub.image f)
-      have hmem_inf : sInf (f '' subIntervallo a b n k) ∈ f '' subIntervallo a b n k :=
-        hcomp_sub.sInf_mem (hne_sub.image f)
-      obtain ⟨x₁, hx₁, hx₁_eq⟩ := hmem_sup
-      obtain ⟨x₂, hx₂, hx₂_eq⟩ := hmem_inf
+      have hsub_le_len : nodoUniforme a b n k ≤ nodoUniforme a b n (k + 1) := by
+        unfold nodoUniforme
+        have : (k : ℝ) * (b - a) / n ≤ ((k + 1 : ℕ) : ℝ) * (b - a) / n := by
+          apply div_le_div_of_nonneg_right _ hn_pos_R.le
+          push_cast; nlinarith [hba_pos]
+        linarith
+      obtain ⟨⟨x₂, hx₂, hmin⟩, ⟨x₁, hx₁, hmax⟩⟩ :=
+        teorema_weierstrass hsub_le_len (hf.mono hsub_Icc)
+      have hsup_eq : sSup (f '' subIntervallo a b n k) = f x₁ :=
+        IsLUB.csSup_eq ⟨by rintro _ ⟨t, ht, rfl⟩; exact hmax t ht,
+          fun u hu => hu ⟨x₁, hx₁, rfl⟩⟩ ⟨f x₁, x₁, hx₁, rfl⟩
+      have hinf_eq : sInf (f '' subIntervallo a b n k) = f x₂ :=
+        IsGLB.csInf_eq ⟨by rintro _ ⟨t, ht, rfl⟩; exact hmin t ht,
+          fun u hu => hu ⟨x₂, hx₂, rfl⟩⟩ ⟨f x₂, x₂, hx₂, rfl⟩
       have hdx : |x₁ - x₂| < δ := by
         have hle : |x₁ - x₂| ≤ (b - a) / n := by
           rw [abs_le]
           constructor <;> linarith [hx₁.1, hx₁.2, hx₂.1, hx₂.2]
         exact lt_of_le_of_lt hle hstep_lt
       have hdf := huc x₁ (hsub_Icc hx₁) x₂ (hsub_Icc hx₂) hdx
-      rw [hx₁_eq, hx₂_eq] at hdf
+      rw [hsup_eq, hinf_eq]
       exact le_trans (le_abs_self _) hdf.le
     calc sommaSuperiore f a b n - sommaInferiore f a b n
         = ∑ k ∈ Finset.range n,

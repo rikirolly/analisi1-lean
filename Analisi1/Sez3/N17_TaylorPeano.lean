@@ -1,9 +1,11 @@
+import Analisi1.Sez3.N15_PermanenzaSegno
 import Analisi1.Sez3.N16_CrescenteInX0
 
 /-!
 # Nodo 17 · Formula di Taylor–Peano e test delle derivate successive (pari / dispari)
 
-Dipende da: `N16_CrescenteInX0` (e transitivamente `N15_PermanenzaSegno`).
+Dipende da: `N15_PermanenzaSegno` (usato nei test pari/dispari) e `N16_CrescenteInX0`
+(usato tramite `le_of_deriv_pos_on_Ioo` per dimostrare `taylor_peano`).
 - `taylor_peano`: `(f x - taylorPeano f n x₀ x) / (x - x₀)^n → 0` per `x → x₀`,
   dimostrato per induzione su `n` tramite `le_of_deriv_pos_on_Ioo` (che usa `crescente_in_x0`).
 - `test_pari_minimo`, `test_pari_massimo`, `test_dispari_crescente`, `test_dispari_decrescente`:

@@ -1,8 +1,10 @@
-import Mathlib
+import Analisi1.Sez2.N11_MonotoniaDerivata
 
 /-!
 # Nodo 28 · Wronskiano e base di 2 soluzioni per EDO lineari omogenee del 2° ordine
 
+Dipende da: `N11_MonotoniaDerivata` (`costante_di_deriv_zero`, `decrescente_di_deriv_nonpos`,
+`crescente_di_deriv_nonneg`).
 Per l'equazione differenziale lineare omogenea del 2° ordine
 `y''(x) + p(x) * y'(x) + q(x) * y(x) = 0` su un intervallo `[a, b]`
 (rappresentata in forma pulita tramite la coppia `(y, y')`):
@@ -53,17 +55,12 @@ theorem wronskiano_ne_zero_ovunque {p q y₁ y₁' y₂ y₂' P : ℝ → ℝ} {
     intro t ht
     refine ((hasDerivAt_wronskiano h₁ h₂ ht).mul (hP t ht).exp).congr_deriv ?_
     ring
-  have hg_eq : g x = g x₀ := by
-    rcases eq_or_lt_of_le (le_trans hx.1 hx.2) with heq | hlt
-    · have : x = x₀ := by linarith [hx.1, hx.2, hx₀.1, hx₀.2]
-      rw [this]
-    · exact (convex_Icc a b).is_const_of_fderivWithin_eq_zero
-        (fun t ht => (hg_d t ht).differentiableAt.differentiableWithinAt)
-        (fun t ht => by
-          have hfd := (hg_d t ht).hasFDerivAt.hasFDerivWithinAt (s := Icc a b)
-          rw [hfd.fderivWithin (uniqueDiffOn_Icc hlt t ht)]
-          ext; simp)
-        hx hx₀
+  have hg_eq : g x = g x₀ :=
+    costante_di_deriv_zero
+      (fun t ht => (hg_d t ht).differentiableAt.continuousAt.continuousWithinAt)
+      (fun t ht => (hg_d t (Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt)
+      (fun t ht => (hg_d t (Ioo_subset_Icc_self ht)).deriv)
+      x hx x₀ hx₀
   have hmul : wronskiano y₁ y₁' y₂ y₂' x * Real.exp (P x) =
       wronskiano y₁ y₁' y₂ y₂' x₀ * Real.exp (P x₀) := hg_eq
   intro hz
@@ -159,13 +156,13 @@ theorem unicita_cauchy_omogenea2 {p q z z' : ℝ → ℝ} {a b x₀ : ℝ}
           simpa using ((hasDerivAt_id t).sub_const x₀).const_mul (-K)
         refine ((hE_d t ht').mul hlin.exp).congr_deriv ?_; ring
       have hanti : AntitoneOn g (Icc x₀ x) :=
-        antitoneOn_of_deriv_nonpos (convex_Icc x₀ x)
+        decrescente_di_deriv_nonpos
           (fun t ht => (hg_d t ht).differentiableAt.continuousAt.continuousWithinAt)
-          (fun t ht => (hg_d t (interior_subset ht)).differentiableAt.differentiableWithinAt)
+          (fun t ht => (hg_d t (Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt)
           (fun t ht => by
             have ht' : t ∈ Icc a b :=
-              ⟨le_trans hx₀.1 (interior_subset ht).1, le_trans (interior_subset ht).2 hx.2⟩
-            rw [(hg_d t (interior_subset ht)).deriv]
+              ⟨le_trans hx₀.1 ht.1.le, le_trans ht.2.le hx.2⟩
+            rw [(hg_d t (Ioo_subset_Icc_self ht)).deriv]
             exact mul_nonpos_of_nonpos_of_nonneg
               (by linarith [(abs_le.mp (hE_bound t ht')).2]) (Real.exp_pos _).le)
       have hgx : g x ≤ 0 := by
@@ -185,13 +182,13 @@ theorem unicita_cauchy_omogenea2 {p q z z' : ℝ → ℝ} {a b x₀ : ℝ}
           simpa using ((hasDerivAt_id t).sub_const x₀).const_mul K
         refine ((hE_d t ht').mul hlin.exp).congr_deriv ?_; ring
       have hmono : MonotoneOn g (Icc x x₀) :=
-        monotoneOn_of_deriv_nonneg (convex_Icc x x₀)
+        crescente_di_deriv_nonneg
           (fun t ht => (hg_d t ht).differentiableAt.continuousAt.continuousWithinAt)
-          (fun t ht => (hg_d t (interior_subset ht)).differentiableAt.differentiableWithinAt)
+          (fun t ht => (hg_d t (Ioo_subset_Icc_self ht)).differentiableAt.differentiableWithinAt)
           (fun t ht => by
             have ht' : t ∈ Icc a b :=
-              ⟨le_trans hx.1 (interior_subset ht).1, le_trans (interior_subset ht).2 hx₀.2⟩
-            rw [(hg_d t (interior_subset ht)).deriv]
+              ⟨le_trans hx.1 ht.1.le, le_trans ht.2.le hx₀.2⟩
+            rw [(hg_d t (Ioo_subset_Icc_self ht)).deriv]
             exact mul_nonneg
               (by linarith [(abs_le.mp (hE_bound t ht')).1]) (Real.exp_pos _).le)
       have hgx : g x ≤ 0 := by

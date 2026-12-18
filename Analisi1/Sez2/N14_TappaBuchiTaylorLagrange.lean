@@ -1,9 +1,11 @@
+import Analisi1.Sez2.N09_RolleFermat
 import Analisi1.Sez2.N10_Lagrange
 
 /-!
 # Nodo 14 · Teorema "tappa-buchi" (limite della derivata) e Taylor con resto di Lagrange
 
-Dipende da: `N10_Lagrange` (e transitivamente `N09_RolleFermat`).
+Dipende da: `N09_RolleFermat` (usato direttamente da `taylor_lagrange`) e `N10_Lagrange`
+(usato direttamente da `teorema_tappa_buchi`).
 - `teorema_tappa_buchi`: se `f` è continua in `x₀`, derivabile in un intorno forato di `x₀`, e
   `f'(x) → L` per `x → x₀`, allora `f` è derivabile in `x₀` con `f'(x₀) = L`.
 - `taylor_lagrange`: per `f` derivabile `n+1` volte, il resto di Taylor di ordine `n` si scrive

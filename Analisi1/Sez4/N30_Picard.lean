@@ -1,11 +1,13 @@
-import Analisi1.Sez4.N29_Forzate
+import Analisi1.Sez2.N11_MonotoniaDerivata
+import Analisi1.Sez4.N21_TFC
+import Analisi1.Sez4.N22_TorricelliBarrow
 
 /-!
 # Nodo 30 · Condizione di Lipschitz ⇒ unicità del problema di Cauchy (Picard–Lindelöf)
 
-Collegato in coda alla sezione EDO (`N29_Forzate`) secondo lo schema; dal punto di vista
-fondazionale fornisce l'unicità per tutte le EDO ordinarie del 1° ordine `y' = f(t, y)` con
-`f` Lipschitziana rispetto a `y`.
+Dipende da: `N11_MonotoniaDerivata` (`decrescente_di_deriv_nonpos`),
+`N21_TFC` (`continua_funzione_integrale`, `teorema_fondamentale_calcolo`) e
+`N22_TorricelliBarrow` (`teorema_torricelli_barrow`).
 - `lemma_gronwall`: versione integrale del lemma di Grönwall.
 - `picard_unicita_avanti`: unicità su `[t₀, t₁]`.
 - `picard_unicita`: unicità bilatera su `[a, b]` per `t₀ ∈ [a, b]`.
@@ -29,25 +31,15 @@ theorem lemma_gronwall {φ : ℝ → ℝ} {t₀ t₁ C L : ℝ} (ht : t₀ ≤ t
   have hint : ∀ t ∈ Icc t₀ t₁, IntervalIntegrable φ volume t₀ t := fun t ht' => by
     rw [intervalIntegrable_iff_integrableOn_Icc_of_le ht'.1]
     exact (hcont.mono (Icc_subset_Icc_right ht'.2)).integrableOn_Icc
-  have hG_cont : ContinuousOn G (Icc t₀ t₁) := by
-    have hF : ContinuousOn (fun t => ∫ s in t₀..t, φ s) (Icc t₀ t₁) := by
-      have hint_on : IntegrableOn φ (uIcc t₀ t₁) volume := by
-        rw [uIcc_of_le ht]; exact hcont.integrableOn_Icc
-      have h := intervalIntegral.continuousOn_primitive_interval (a := t₀) (b := t₁) hint_on
-      simpa [uIcc_of_le ht] using h
-    exact continuousOn_const.add (continuousOn_const.mul hF)
+  have hG_cont : ContinuousOn G (Icc t₀ t₁) :=
+    continuousOn_const.add (continuousOn_const.mul (continua_funzione_integrale ht hcont))
   have hH_cont : ContinuousOn H (Icc t₀ t₁) :=
     hG_cont.mul (Real.continuous_exp.comp_continuousOn
       (continuousOn_const.mul (continuousOn_id.sub continuousOn_const)))
   have hH_d : ∀ t ∈ Ioo t₀ t₁, HasDerivAt H (L * (φ t - G t) * Real.exp (-L * (t - t₀))) t := by
     intro t ht'
-    have hF_d : HasDerivAt (fun x => ∫ s in t₀..x, φ s) (φ t) t := by
-      have hca : ContinuousAt φ t := hcont.continuousAt (Icc_mem_nhds ht'.1 ht'.2)
-      have hsm : StronglyMeasurableAtFilter φ (nhds t) volume :=
-        (hcont.mono Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo t ht'
-      have h := intervalIntegral.integral_hasStrictDerivAt_right
-        (hint t (Ioo_subset_Icc_self ht')) hsm hca
-      exact h.hasDerivAt
+    have hF_d : HasDerivAt (fun x => ∫ s in t₀..x, φ s) (φ t) t :=
+      teorema_fondamentale_calcolo hcont ht'
     have hG_d : HasDerivAt G (L * φ t) t :=
       ((hasDerivAt_const t C).add (hF_d.const_mul L)).congr_deriv (by ring)
     have hexp_d : HasDerivAt (fun x => Real.exp (-L * (x - t₀)))
@@ -58,12 +50,11 @@ theorem lemma_gronwall {φ : ℝ → ℝ} {t₀ t₁ C L : ℝ} (ht : t₀ ≤ t
     refine (hG_d.mul hexp_d).congr_deriv ?_
     ring
   have hanti : AntitoneOn H (Icc t₀ t₁) :=
-    antitoneOn_of_deriv_nonpos (convex_Icc t₀ t₁) hH_cont
-      (fun t ht' => (hH_d t (by simpa [interior_Icc] using ht')).differentiableAt.differentiableWithinAt)
+    decrescente_di_deriv_nonpos hH_cont
+      (fun t ht' => (hH_d t ht').differentiableAt.differentiableWithinAt)
       (fun t ht' => by
-        have ht_oo : t ∈ Ioo t₀ t₁ := by simpa [interior_Icc] using ht'
-        rw [(hH_d t ht_oo).deriv]
-        have hle : φ t - G t ≤ 0 := by linarith [hgron t (Ioo_subset_Icc_self ht_oo)]
+        rw [(hH_d t ht').deriv]
+        have hle : φ t - G t ≤ 0 := by linarith [hgron t (Ioo_subset_Icc_self ht')]
         exact mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos hL hle)
           (Real.exp_pos _).le)
   intro t ht'
@@ -101,8 +92,10 @@ theorem picard_unicita_avanti {f : ℝ → ℝ → ℝ} {y₁ y₂ : ℝ → ℝ
       rw [intervalIntegrable_iff_integrableOn_Icc_of_le ht'.1]
       exact ((hf1_cont.sub hf2_cont).mono (Icc_subset_Icc_right ht'.2)).integrableOn_Icc
     have hftc : ∫ s in t₀..t, (f s (y₁ s) - f s (y₂ s)) = (y₁ t - y₂ t) - (y₁ t₀ - y₂ t₀) :=
-      intervalIntegral.integral_eq_sub_of_hasDerivAt
-        (fun s hs => hdiff_d s (by rwa [uIcc_of_le ht'.1] at hs)) hdiff_int
+      teorema_torricelli_barrow ht'.1
+        ((hf1_cont.sub hf2_cont).mono (Icc_subset_Icc_right ht'.2))
+        ((h1_cont.sub h2_cont).mono (Icc_subset_Icc_right ht'.2))
+        (fun s hs => hdiff_d s (Ioo_subset_Icc_self hs))
     have hφ_int : IntervalIntegrable φ volume t₀ t := by
       rw [intervalIntegrable_iff_integrableOn_Icc_of_le ht'.1]
       exact (hφ_cont.mono (Icc_subset_Icc_right ht'.2)).integrableOn_Icc
