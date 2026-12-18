@@ -390,4 +390,82 @@ theorem campione_estremo_finito_converge {a b α : ℝ} (hab : a < b) (hα : α 
   filter_upwards [Ioo_mem_nhdsLT hab] with t ht
   exact (heval t ⟨ht.1.le, ht.2⟩).symm
 
+/-- Integrale campione vicino a un estremo finito `b`:
+per `a < b` e `α ≥ 1`, `∫_a^t (b - x)^{-α} dx → +∞` per `t → b⁻`. -/
+theorem campione_estremo_finito_diverge {a b α : ℝ} (hab : a < b) (hα : 1 ≤ α) :
+    Tendsto (fun t => ∫ x in a..t, (b - x) ^ (-α)) (nhdsWithin b (Iio b)) atTop := by
+  -- Sia c = max a (b - 1): su [c, t] ⊂ [b - 1, b) si ha 0 < b - x ≤ 1, quindi (b - x)^{-α} ≥ (b - x)^{-1}
+  set c : ℝ := max a (b - 1)
+  have hcb : c < b := max_lt hab (by linarith)
+  have hac : a ≤ c := le_max_left _ _
+  have hge : ∀ t ∈ Ico c b,
+      (∫ x in a..c, (b - x) ^ (-α)) + (Real.log (b - c) - Real.log (b - t)) ≤
+        ∫ x in a..t, (b - x) ^ (-α) := by
+    intro t ht
+    have hlog : ∫ x in c..t, (b - x)⁻¹ = Real.log (b - c) - Real.log (b - t) := by
+      let G : ℝ → ℝ := fun x => -Real.log (b - x)
+      have hf_cont : ContinuousOn (fun x : ℝ => (b - x)⁻¹) (Icc c t) := fun x hx =>
+        ((continuousAt_inv₀ (by dsimp; linarith [hx.2, ht.2])).comp
+          (continuousAt_const.sub continuousAt_id)).continuousWithinAt
+      have hG_cont : ContinuousOn G (Icc c t) := fun x hx =>
+        (((Real.continuousAt_log (by dsimp; linarith [hx.2, ht.2])).comp
+          (continuousAt_const.sub continuousAt_id)).neg).continuousWithinAt
+      have hG_d : ∀ x ∈ Ioo c t, HasDerivAt G ((b - x)⁻¹) x := by
+        intro x hx
+        have hpos : 0 < b - x := by linarith [hx.2, ht.2]
+        have hsub : HasDerivAt (fun s : ℝ => b - s) (-1) x :=
+          ((hasDerivAt_const x b).sub (hasDerivAt_id x)).congr_deriv (by ring)
+        have hcomp := (Real.hasDerivAt_log hpos.ne').comp x hsub
+        refine hcomp.neg.congr_deriv ?_
+        ring
+      have htb := teorema_torricelli_barrow ht.1 hf_cont hG_cont hG_d
+      rw [htb]; simp only [G]; ring
+    have hi_ac : IntervalIntegrable (fun x : ℝ => (b - x) ^ (-α)) volume a c := by
+      rw [intervalIntegrable_iff_integrableOn_Icc_of_le hac]
+      have hcont : ContinuousOn (fun x : ℝ => (b - x) ^ (-α)) (Icc a c) := fun x hx =>
+        ((Real.continuousAt_rpow_const (b - x) (-α) (Or.inl (by linarith [hx.2, hcb]))).comp
+          (continuousAt_const.sub continuousAt_id)).continuousWithinAt
+      exact hcont.integrableOn_Icc
+    have hi_ct : IntervalIntegrable (fun x : ℝ => (b - x) ^ (-α)) volume c t := by
+      rw [intervalIntegrable_iff_integrableOn_Icc_of_le ht.1]
+      have hcont : ContinuousOn (fun x : ℝ => (b - x) ^ (-α)) (Icc c t) := fun x hx =>
+        ((Real.continuousAt_rpow_const (b - x) (-α) (Or.inl (by linarith [hx.2, ht.2]))).comp
+          (continuousAt_const.sub continuousAt_id)).continuousWithinAt
+      exact hcont.integrableOn_Icc
+    have hi_inv : IntervalIntegrable (fun x : ℝ => (b - x)⁻¹) volume c t := by
+      rw [intervalIntegrable_iff_integrableOn_Icc_of_le ht.1]
+      have hcont : ContinuousOn (fun x : ℝ => (b - x)⁻¹) (Icc c t) := fun x hx =>
+        ((continuousAt_inv₀ (by dsimp; linarith [hx.2, ht.2])).comp
+          (continuousAt_const.sub continuousAt_id)).continuousWithinAt
+      exact hcont.integrableOn_Icc
+    have hsplit := integral_add_adjacent_intervals hi_ac hi_ct
+    have hmono_ct : (∫ x in c..t, (b - x)⁻¹) ≤ ∫ x in c..t, (b - x) ^ (-α) := by
+      refine integral_mono_on ht.1 hi_inv hi_ct fun x hx => ?_
+      have hpos : 0 < b - x := by linarith [hx.2, ht.2]
+      have hle1 : b - x ≤ 1 := by
+        have : b - 1 ≤ c := le_max_right _ _
+        linarith [hx.1]
+      rw [← Real.rpow_neg_one (b - x)]
+      exact Real.rpow_le_rpow_of_exponent_ge hpos hle1 (by linarith)
+    linarith
+  have hsub_t : Tendsto (fun t : ℝ => b - t) (nhdsWithin b (Iio b)) (nhdsWithin 0 (Ioi 0)) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+    · have h1 : Tendsto (fun t : ℝ => b - t) (nhds b) (nhds (b - b)) :=
+        (continuous_const.sub continuous_id).continuousAt.tendsto
+      rw [sub_self] at h1
+      exact h1.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with t ht
+      show (0 : ℝ) < b - t
+      linarith [show t < b from ht]
+  have hneg_log : Tendsto (fun t : ℝ => -Real.log (b - t)) (nhdsWithin b (Iio b)) atTop :=
+    tendsto_neg_atBot_atTop.comp (Real.tendsto_log_nhdsGT_zero.comp hsub_t)
+  have hlow : Tendsto
+      (fun t : ℝ => (∫ x in a..c, (b - x) ^ (-α)) + (Real.log (b - c) - Real.log (b - t)))
+      (nhdsWithin b (Iio b)) atTop := by
+    have h1 := tendsto_atTop_add_const_left (nhdsWithin b (Iio b))
+      ((∫ x in a..c, (b - x) ^ (-α)) + Real.log (b - c)) hneg_log
+    exact h1.congr fun t => by ring
+  exact tendsto_atTop_mono' (nhdsWithin b (Iio b))
+    (by filter_upwards [Ioo_mem_nhdsLT hcb] with t ht using hge t ⟨ht.1.le, ht.2⟩) hlow
+
 end Analisi1
