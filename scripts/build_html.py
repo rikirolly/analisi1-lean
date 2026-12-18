@@ -125,8 +125,8 @@ NODES = [
      "x": 266, "y": 144, "w": 210, "h": 62,
      "lines": ["Monotona ⇒", "regolare"],
      "title": "Regolarità delle successioni monotone",
-     "statement": "Ogni successione monotona crescente converge al proprio sup se superiormente limitata, oppure diverge a +∞. Analogo per le decrescenti (converge all'inf o diverge a -∞).",
-     "note": "Deduce la convergenza direttamente da completezza_sup (N01) e l'analogo decrescente passando a -aₙ."},
+     "statement": "Ogni successione monotona converge al proprio sup/inf (se limitata) oppure diverge a ±∞. Include anche i limiti destro/sinistro delle funzioni monotone (solo discontinuità di salto).",
+     "note": "Deduce tutti i risultati direttamente da completezza_sup e completezza_inf (N01)."},
     {"id": "N06", "file": "Analisi1/Sez1/N06_BolzanoWeierstrass.lean", "sez": 1, "cat": "green",
      "x": 20, "y": 144, "w": 210, "h": 62,
      "lines": ["Bolzano–", "Weierstrass"],
@@ -139,6 +139,12 @@ NODES = [
      "title": "Esistenza e limite del numero di Nepero e",
      "statement": "La successione aₙ = (1 + 1/(n+1))^(n+1) è crescente, bₙ = (1 + 1/(n+1))^(n+2) è decrescente, e aₙ converge a un limite finito e ∈ [2, 4] coincidente con exp(1).",
      "note": "Sia la monotonia di aₙ sia quella di bₙ sono dimostrate via disuguaglianza di Bernoulli (N04); la convergenza via N05."},
+    {"id": "N31", "file": "Analisi1/Sez1/N31_CriterioCauchy.lean", "sez": 1, "cat": "green",
+     "x": 758, "y": 144, "w": 210, "h": 62,
+     "lines": ["Criterio di", "Cauchy (ℝ)"],
+     "title": "Criterio di Cauchy per le successioni reali",
+     "statement": "Una successione reale (aₙ) converge a un limite finito L ∈ ℝ se e solo se è di Cauchy (∀ ε > 0, ∃ N, ∀ m, n ≥ N, |aₘ - aₙ| < ε).",
+     "note": "Dimostra prima che ogni successione di Cauchy è limitata, poi estrae una sottosuccessione convergente con bolzano_weierstrass (N06) e trasferisce il limite all'intera successione."},
 
     # Sezione 2 · da Weierstrass alle derivate
     {"id": "N08", "file": "Analisi1/Sez2/N08_Weierstrass.lean", "sez": 2, "cat": "orange",
@@ -168,9 +174,9 @@ NODES = [
     {"id": "N13", "file": "Analisi1/Sez2/N13_DeLHopital.lean", "sez": 2, "cat": "red",
      "x": 20, "y": 362, "w": 210, "h": 62,
      "lines": ["de l'Hôpital"],
-     "title": "Teorema di de l'Hôpital (forma 0/0)",
-     "statement": "Se f, g sono continue su [a, b], derivabili su (a, b), f(x₀) = g(x₀) = 0, g' ≠ 0 vicino a x₀ e f'(x)/g'(x) → L, allora f(x)/g(x) → L (destra, sinistra e bilatero).",
-     "note": "Dimostrato direttamente applicando il rapporto di Cauchy (N12) su [a, x] e per riflessione t ↦ -t da sinistra."},
+     "title": "Teorema di de l'Hôpital (forme 0/0 e ∞/∞)",
+     "statement": "Se f'(x)/g'(x) → L con g' ≠ 0, allora f(x)/g(x) → L sia per la forma 0/0 (destra, sinistra, bilatero e a +∞) sia per la forma ∞/∞ (destra e a +∞).",
+     "note": "Dimostrato direttamente applicando il rapporto di Cauchy (N12) su [a, x], [x, c] e [c, x], oltre al cambio t = 1/x per il caso 0/0 a +∞."},
     {"id": "N12", "file": "Analisi1/Sez2/N12_Cauchy.lean", "sez": 2, "cat": "red",
      "x": 266, "y": 362, "w": 210, "h": 62,
      "lines": ["Cauchy"],
@@ -183,6 +189,12 @@ NODES = [
      "title": "Teorema tappa-buchi e Taylor con resto di Lagrange",
      "statement": "Tappa-buchi: se f continua in x₀, derivabile in un intorno forato e f'(x) → L, allora f'(x₀) = L. Taylor–Lagrange (bilatero, a ≠ b): f(b) = Tₙ(f, a)(b) + f^(n+1)(c)·(b - a)^(n+1)/(n+1)! per qualche c tra a e b.",
      "note": "Tappa-buchi usa Lagrange (N10); Taylor–Lagrange importa e chiama direttamente teorema_rolle (N09) su Φ(t) = f(b) - Tₙ(f, t)(b) - K·(b - t)^(n+1)."},
+    {"id": "N32", "file": "Analisi1/Sez2/N32_InversaContinuaDerivata.lean", "sez": 2, "cat": "red",
+     "x": 758, "y": 362, "w": 210, "h": 62,
+     "lines": ["Inversa: continuità", "e derivata"],
+     "title": "Continuità e derivata della funzione inversa",
+     "statement": "Per f strettamente crescente su [a, b]: continua ⇔ f([a, b]) = [f(a), f(b)]; la sua inversa g su [f(a), f(b)] esiste ed è continua; se f'(x₀) ≠ 0 allora g'(f(x₀)) = 1 / f'(x₀).",
+     "note": "Usa teorema_valori_intermedi (N19) per la suriettività e la costruzione dell'inversa, poi il limite del rapporto incrementale per g'."},
 
     # Sezione 3 · dal segno del rapporto incrementale
     {"id": "N15", "file": "Analisi1/Sez3/N15_PermanenzaSegno.lean", "sez": 3, "cat": "orange",
@@ -195,7 +207,7 @@ NODES = [
      "x": 266, "y": 492, "w": 210, "h": 62,
      "lines": ["f'(x₀) > 0 ⇒", "crescente in x₀"],
      "title": "Crescenza locale in x₀ da f'(x₀) > 0",
-     "statement": "Se f'(x₀) > 0 esiste δ > 0 tale che f(x) < f(x₀) per x ∈ (x₀ - δ, x₀) e f(x₀) < f(x) per x ∈ (x₀, x₀ + δ). Include il lemma ponte le_of_deriv_pos_on_Ioo.",
+     "statement": "Se f'(x₀) > 0 esiste δ > 0 tale che f(x) < f(x₀) a sinistra e f(x₀) < f(x) a destra. Include l'inverso debole (monotona ⇒ f'(x₀) ≥ 0) e il lemma ponte le_of_deriv_pos_on_Ioo.",
      "note": "crescente_in_x0 applica la permanenza del segno (N15) al rapporto incrementale; il lemma ponte le_of_deriv_pos_on_Ioo usa completezza_sup (N01)."},
     {"id": "N17", "file": "Analisi1/Sez3/N17_TaylorPeano.lean", "sez": 3, "cat": "red",
      "x": 512, "y": 492, "w": 210, "h": 62,
@@ -215,13 +227,13 @@ NODES = [
      "x": 20, "y": 622, "w": 210, "h": 62,
      "lines": ["Bolzano ⇒", "valori intermedi"],
      "title": "Teorema di Bolzano e dei valori intermedi",
-     "statement": "Se f è continua su [a, b] con f(a) ≤ 0 ≤ f(b), esiste c ∈ [a, b] con f(c) = 0. Di conseguenza, f assume ogni valore compreso tra f(a) e f(b).",
+     "statement": "Se f è continua su [a, b] con f(a) ≤ 0 ≤ f(b), esiste c ∈ [a, b] con f(c) = 0. Di conseguenza f assume ogni valore tra f(a) e f(b) e l'immagine f(I) di ogni intervallo è un intervallo.",
      "note": "Bolzano è dimostrato tramite completezza_sup (N01) applicato a {x ∈ [a, b] | f(x) ≤ 0}."},
     {"id": "N20", "file": "Analisi1/Sez4/N20_MediaIntegrale.lean", "sez": 4, "cat": "teal",
      "x": 266, "y": 622, "w": 210, "h": 62,
      "lines": ["Media", "integrale"],
      "title": "Teorema della media integrale",
-     "statement": "Se f è continua su [a, b] (a < b), esiste c ∈ [a, b] tale che ∫ₐᵇ f(x) dx = f(c)·(b - a).",
+     "statement": "Se f è continua su [a, b] (a < b), esiste c ∈ [a, b] tale che ∫ₐᵇ f(x) dx = f(c)·(b - a). Inoltre f([a, b]) = [min f, max f].",
      "note": "Usa Weierstrass (N08) per ottenere il minimo e il massimo di f su [a, b], poi il teorema dei valori intermedi (N19)."},
     {"id": "N21", "file": "Analisi1/Sez4/N21_TFC.lean", "sez": 4, "cat": "teal",
      "x": 512, "y": 622, "w": 210, "h": 62,
@@ -259,6 +271,24 @@ NODES = [
      "title": "Integrazione per parti e per sostituzione",
      "statement": "Per parti: ∫ₐᵇ f·g' = f(b)g(b) - f(a)g(a) - ∫ₐᵇ f'·g. Sostituzione: ∫ₐᵇ f(g(x))·g'(x) dx = ∫_{g(a)}^{g(b)} f(u) du.",
      "note": "Per parti usa Torricelli–Barrow (N22) su f·g; per sostituzione combina il TFC (N21) e Torricelli–Barrow (N22) su F ∘ g."},
+    {"id": "N33", "file": "Analisi1/Sez4/N33_MonotonaIntegrabile.lean", "sez": 4, "cat": "teal",
+     "x": 20, "y": 798, "w": 210, "h": 62,
+     "lines": ["Monotona ⇒", "integrabile"],
+     "title": "Funzione monotona ⇒ integrabile (Darboux)",
+     "statement": "Ogni funzione monotona (crescente o decrescente) su [a, b] è integrabile secondo Darboux (con somma telescopica S(f, n) - s(f, n) = (f(b) - f(a))·(b - a)/n < ε) e IntervalIntegrable.",
+     "note": "Riutilizza direttamente sommaSuperiore/sommaInferiore definite in N24 e sceglie n tramite proprieta_archimedea (N02)."},
+    {"id": "N34", "file": "Analisi1/Sez4/N34_IntegraliImpropri.lean", "sez": 4, "cat": "teal",
+     "x": 266, "y": 798, "w": 210, "h": 62,
+     "lines": ["Integrali impropri:", "Cauchy, confronto"],
+     "title": "Integrali impropri: Cauchy, confronto, assoluta ⇒ semplice e campioni",
+     "statement": "Criterio di Cauchy, criterio del confronto, convergenza assoluta ⇒ semplice, confronto asintotico e integrali campione ∫₁^∞ x^(-α) dx (α > 1) e ∫ₐᵇ (b - x)^(-α) dx (α < 1).",
+     "note": "Combina monotona_limitata_converge_sup (N05), criterio_cauchy_converge (N31) e teorema_torricelli_barrow (N22)."},
+    {"id": "N35", "file": "Analisi1/Sez4/N35_EDOLineare1.lean", "sez": 4, "cat": "purple",
+     "x": 512, "y": 798, "w": 210, "h": 62,
+     "lines": ["EDO lineare 1°:", "y' + a(x)y = b(x)"],
+     "title": "EDO lineare del 1° ordine y' + a(x)y = b(x)",
+     "statement": "Esistenza e unicità della soluzione del problema di Cauchy y' + a(x)y = b(x), y(x₀) = y₀ tramite la formula del fattore integrante y(x) = e^(-A(x))·(y₀ + ∫ b(t)e^(A(t)) dt).",
+     "note": "Usa costante_di_deriv_zero (N11) per l'omogenea, il TFC (N21) per l'esistenza e Torricelli–Barrow (N22) per l'unicità."},
     {"id": "N27", "file": "Analisi1/Sez4/N27_TaylorRestoIntegrale.lean", "sez": 4, "cat": "teal",
      "x": 758, "y": 798, "w": 210, "h": 62,
      "lines": ["Taylor con", "resto integrale"],
@@ -279,10 +309,16 @@ NODES = [
      "note": "Il principio di sovrapposizione usa wronskiano_base_soluzioni (N28); l'esistenza di y_p = x^μ q e^(γx) è algebrica (operatore L_γ su ℝ[X])."},
     {"id": "N30", "file": "Analisi1/Sez4/N30_Picard.lean", "sez": 4, "cat": "purple",
      "x": 512, "y": 906, "w": 210, "h": 62,
-     "lines": ["Lipschitz ⇒", "unicità (Picard)"],
-     "title": "Condizione di Lipschitz ⇒ unicità (Picard–Lindelöf)",
-     "statement": "Se f(t, y) è L-Lipschitziana in y, il problema di Cauchy y' = f(t, y), y(t₀) = y₀ ammette al più una soluzione su [a, b] (avanti e indietro nel tempo).",
-     "note": "Ramo parallelo a Wronskiano/Forzate (rimossa la falsa freccia N29 → N30): il lemma di Grönwall e l'unicità usano decrescente_di_deriv_nonpos (N11), continua_funzione_integrale e teorema_fondamentale_calcolo (N21) e teorema_torricelli_barrow (N22)."},
+     "lines": ["Picard–Lindelöf:", "esistenza e unicità"],
+     "title": "Teorema di Picard–Lindelöf (esistenza locale e unicità)",
+     "statement": "Include |∂_y f| ≤ H ⇒ Lipschitz (Lagrange), lemma di Grönwall, unicità bilatera e l'esistenza locale tramite iterazioni di Picard fino al teorema completo di esistenza e unicità nel rettangolo di sicurezza.",
+     "note": "Combina limite_potenza_lt_one (N04), teorema_lagrange_deriv (N10), decrescente_di_deriv_nonpos (N11), TFC (N21), Torricelli–Barrow (N22) e criterio_cauchy_converge (N31)."},
+    {"id": "N36", "file": "Analisi1/Sez4/N36_BaseEDO2Costanti.lean", "sez": 4, "cat": "purple",
+     "x": 758, "y": 906, "w": 210, "h": 62,
+     "lines": ["EDO 2° costanti:", "i 3 casi di Δ"],
+     "title": "Integrale generale EDO del 2° ordine a coeff. costanti (3 casi di Δ)",
+     "statement": "Costruisce la base esplicita (y₁, y₂) di a y'' + b y' + c y = 0 nei casi Δ > 0 (e^(r₁x), e^(r₂x)), Δ = 0 (e^(rx), x e^(rx)) e Δ < 0 (e^(αx)cos(βx), e^(αx)sin(βx) via Eulero), verificando W ≠ 0.",
+     "note": "Applica wronskiano_base_soluzioni (N28) nei tre casi del discriminante e dimostra l'identità di Eulero Re/Im(e^((α+iβ)x)) che fa sparire i."},
 ]
 
 # Archi calcolati AUTOMATICAMENTE dagli `import Analisi1...` reali nei file .lean
@@ -311,11 +347,12 @@ for n in NODES:
 # Archi principali della spina dorsale (sempre solidi); gli altri archi cross-sezione/extra sono tratteggiati
 CORE_EDGES = {
     ("N01", "N02"), ("N02", "N03"), ("N01", "N05"), ("N05", "N06"), ("N05", "N07"), ("N04", "N07"),
+    ("N06", "N31"),
     ("N06", "N08"), ("N08", "N09"), ("N09", "N10"), ("N10", "N11"), ("N09", "N12"), ("N12", "N13"), ("N10", "N14"),
     ("N15", "N16"), ("N16", "N17"), ("N17", "N18"),
     ("N19", "N20"), ("N20", "N21"), ("N21", "N22"), ("N11", "N22"),
-    ("N23", "N24"), ("N22", "N25"), ("N22", "N26"), ("N26", "N27"),
-    ("N28", "N29"),
+    ("N23", "N24"), ("N24", "N33"), ("N22", "N25"), ("N22", "N26"), ("N26", "N27"),
+    ("N28", "N29"), ("N28", "N36"),
 }
 
 proofs_by_id = parse_proofs_tex(PROOFS_TEX)
@@ -1091,14 +1128,14 @@ a.ctrl-link svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0;
     <div class="controls" id="controlsBar">
       <input type="search" id="search" placeholder="Cerca teorema, lemma o file…">
       <select id="sezFilter">
-        <option value="all">Tutte le sezioni (30)</option>
-        <option value="1">Sez. 1 · Completezza di ℝ (7)</option>
-        <option value="2">Sez. 2 · Derivate (7)</option>
+        <option value="all">Tutte le sezioni (36)</option>
+        <option value="1">Sez. 1 · Completezza di ℝ (8)</option>
+        <option value="2">Sez. 2 · Derivate (8)</option>
         <option value="3">Sez. 3 · Rapporto incrementale (4)</option>
-        <option value="4">Sez. 4 · Integrali ed EDO (12)</option>
+        <option value="4">Sez. 4 · Integrali ed EDO (16)</option>
       </select>
       <button class="ctrl" id="toggleExtra" title="Mostra/nascondi archi di dipendenza aggiuntivi estratti dagli import Lean">Tutti gli archi</button>
-      <a class="ctrl-link" href="dimostrazioni.tex" download title="Scarica tutte le 30 dimostrazioni in un unico file LaTeX">PDF/LaTeX (.tex)</a>
+      <a class="ctrl-link" href="dimostrazioni.tex" download title="Scarica tutte le 36 dimostrazioni in un unico file LaTeX">PDF/LaTeX (.tex)</a>
       <a class="ctrl-link" href="https://github.com/rikirolly/analisi1-lean" target="_blank" rel="noopener noreferrer" title="Apri il repository su GitHub">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
         <span>GitHub</span>
@@ -1127,7 +1164,7 @@ a.ctrl-link svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0;
           </div>
         </div>
         <div class="graph-scroll" id="graphScroll">
-          <svg id="graph" viewBox="-20 0 1086 992" xmlns="http://www.w3.org/2000/svg">
+          <svg id="graph" viewBox="-20 0 1086 1012" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
                 <path d="M0,1.2 L8.5,5 L0,8.8 L1.9,5 Z" fill="var(--edge)"/>
@@ -1159,7 +1196,7 @@ a.ctrl-link svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0;
     </button>
     <button id="tabList" data-view="list">
       <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
-      <span>Elenco (30)</span>
+      <span>Elenco (36)</span>
     </button>
     <button id="tabDetail" data-view="detail">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><polyline points="15 3 15 7 19 7"/><line x1="9" y1="13" x2="16" y2="13"/><line x1="9" y1="17" x2="14" y2="17"/></svg>
@@ -1317,6 +1354,12 @@ function edgePath(e) {
     const x2 = b.x + b.w, y2 = b.y + b.h * 0.5;
     return `M ${x1} ${y1} C 1052 ${y1 + 55}, 1052 ${y2 - 55}, ${x2} ${y2}`;
   }
+  if (e.from === "N06" && e.to === "N31") {
+    return `M ${a.x + a.w * 0.72} ${a.y + a.h} C 240 238, 720 238, ${b.x + b.w * 0.35} ${b.y + b.h}`;
+  }
+  if (e.from === "N28" && e.to === "N36") {
+    return `M ${a.x + a.w * 0.65} ${a.y + a.h} C 240 1002, 720 1002, ${b.x + b.w * 0.35} ${b.y + b.h}`;
+  }
   if (e.kind === "extra") {
     const key = `${e.from}->${e.to}`;
     const custom = {
@@ -1331,11 +1374,22 @@ function edgePath(e) {
       "N02->N24": `M ${a.x + a.w} ${a.y + 8} C 1030 22, 1020 580, ${b.x + b.w * 0.5} ${b.y}`,
       "N08->N24": `M ${a.x + a.w * 0.55} ${a.y + a.h} C 185 450, 250 580, ${b.x + b.w * 0.22} ${b.y}`,
       "N11->N28": `M ${a.x + a.w * 0.92} ${a.y + a.h} C 1038 560, 1038 880, ${b.x + b.w * 0.5} ${b.y + b.h}`,
+      "N04->N30": `M ${a.x + a.w} ${a.y + a.h * 0.5} C 1054 220, 1054 890, ${b.x + b.w * 0.92} ${b.y}`,
+      "N31->N30": `M ${a.x + a.w} ${a.y + a.h * 0.5} C 1044 340, 1044 880, ${b.x + b.w * 0.78} ${b.y}`,
+      "N10->N30": `M ${a.x + a.w * 0.55} ${a.y + a.h} C 630 460, 620 790, ${b.x + b.w * 0.58} ${b.y}`,
       "N11->N30": `M ${a.x + a.w * 0.96} ${a.y + a.h} C 1046 580, 1046 937, ${b.x + b.w} ${b.y + b.h * 0.5}`,
       "N21->N26": `M ${a.x + a.w * 0.85} ${a.y + a.h} Q 735 696, ${b.x + b.w * 0.15} ${b.y}`,
       "N22->N27": `M ${a.x + a.w} ${a.y + a.h * 0.82} C 1012 706, 1012 786, ${b.x + b.w} ${b.y + b.h * 0.5}`,
       "N21->N30": `M ${a.x + a.w * 0.42} ${a.y + a.h} C 495 790, 495 860, ${b.x + b.w * 0.42} ${b.y}`,
       "N22->N30": `M ${a.x + a.w * 0.25} ${a.y + a.h} C 745 815, 725 885, ${b.x + b.w * 0.85} ${b.y}`,
+      "N19->N32": `M ${a.x + a.w * 0.85} ${a.y} C 260 565, 860 565, ${b.x + b.w * 0.5} ${b.y + b.h}`,
+      "N02->N33": `M ${a.x} ${a.y + a.h * 0.8} C -14 260, -14 680, ${b.x} ${b.y + b.h * 0.5}`,
+      "N05->N34": `M ${a.x + a.w * 0.5} ${a.y + a.h} C 380 420, 380 650, ${b.x + b.w * 0.5} ${b.y}`,
+      "N31->N34": `M ${a.x + a.w * 0.15} ${a.y + a.h} C 690 420, 480 680, ${b.x + b.w * 0.72} ${b.y}`,
+      "N22->N34": `M ${a.x + a.w * 0.08} ${a.y + a.h} C 640 760, 490 780, ${b.x + b.w * 0.88} ${b.y}`,
+      "N11->N35": `M ${a.x + a.w * 0.82} ${a.y + a.h} C 998 510, 998 765, ${b.x + b.w} ${b.y + b.h * 0.25}`,
+      "N21->N35": `M ${a.x + a.w * 0.18} ${a.y + a.h} C 492 715, 492 765, ${b.x + b.w * 0.18} ${b.y}`,
+      "N22->N35": `M ${a.x + a.w * 0.22} ${a.y + a.h} C 742 740, 720 778, ${b.x + b.w * 0.82} ${b.y}`,
     };
     if (custom[key]) return custom[key];
     return `M ${a.x + a.w / 2} ${a.y + a.h} C ${a.x + a.w / 2} ${(a.y + b.y) / 2}, ${b.x + b.w / 2} ${(a.y + b.y) / 2}, ${b.x + b.w / 2} ${b.y}`;
@@ -1355,6 +1409,9 @@ function edgePath(e) {
   }
   if (e.from === "N22" && e.to === "N25") {
     return `M ${a.x + a.w * 0.12} ${a.y + a.h} L ${b.x + b.w * 0.88} ${b.y}`;
+  }
+  if (e.from === "N24" && e.to === "N33") {
+    return `M ${a.x + a.w * 0.18} ${a.y + a.h} L ${b.x + b.w * 0.82} ${b.y}`;
   }
   // Verticale
   if (bcy > acy) return `M ${acx} ${a.y + a.h} L ${bcx} ${b.y}`;

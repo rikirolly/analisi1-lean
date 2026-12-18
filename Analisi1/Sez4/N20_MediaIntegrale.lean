@@ -71,4 +71,24 @@ theorem teorema_media_integrale_ne {f : ℝ → ℝ} {a b x₀ x : ℝ}
       have : x - x₀ ≠ 0 := by linarith
       field_simp
 
+/-- Immagine continua di un compatto `[a, b]`: `f` assume ogni valore compreso tra il suo minimo
+e il suo massimo assoluto, ossia `f '' Icc a b = Icc m M`. -/
+theorem immagine_compatto_Icc {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hcont : ContinuousOn f (Icc a b)) :
+    ∃ xm ∈ Icc a b, ∃ xM ∈ Icc a b, f '' Icc a b = Icc (f xm) (f xM) := by
+  obtain ⟨⟨xm, hxm, hmin⟩, ⟨xM, hxM, hmax⟩⟩ := teorema_weierstrass hab hcont
+  refine ⟨xm, hxm, xM, hxM, ?_⟩
+  ext y
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨hmin x hx, hmax x hx⟩
+  · rintro ⟨hy1, hy2⟩
+    rcases le_total xm xM with hle | hle
+    · obtain ⟨c, hc, hfc⟩ := teorema_valori_intermedi hle
+        (hcont.mono (Icc_subset_Icc hxm.1 hxM.2)) (Or.inl ⟨hy1, hy2⟩)
+      exact ⟨c, ⟨le_trans hxm.1 hc.1, le_trans hc.2 hxM.2⟩, hfc⟩
+    · obtain ⟨c, hc, hfc⟩ := teorema_valori_intermedi hle
+        (hcont.mono (Icc_subset_Icc hxM.1 hxm.2)) (Or.inr ⟨hy1, hy2⟩)
+      exact ⟨c, ⟨le_trans hxM.1 hc.1, le_trans hc.2 hxm.2⟩, hfc⟩
+
 end Analisi1

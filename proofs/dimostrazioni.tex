@@ -88,6 +88,8 @@ Se invece $(a_n)$ è crescente e non superiormente limitata, dato $M \in \mathbb
 
 Infine, se $(a_n)$ è decrescente, si applica il risultato crescente a $(-a_n)$: se è inferiormente limitata si ottiene $-a_n \to L'$ e quindi $a_n \to -L' = \inf\{a_n\}$; se non lo è, $-a_n \to +\infty$ e quindi $a_n \to -\infty$.
 
+**Funzioni monotone e discontinuità di salto.** Analogamente, per una funzione $f$ monotona crescente su $(a, b)$ e $x_0 \in (a, b)$, per completezza (Nodo~1) esistono finiti $L^- = \sup_{x < x_0} f(x) \le f(x_0)$ e $L^+ = \inf_{x > x_0} f(x) \ge f(x_0)$, che sono rispettivamente limite sinistro e destro di $f$ in $x_0$. Di conseguenza $f$ ha solo discontinuità di salto ed è continua in $x_0$ se e solo se $L^- = L^+$.
+
 %% NODE N06
 %% TITLE Teorema di Bolzano–Weierstrass
 %% STATEMENT
@@ -218,7 +220,11 @@ Poiché $a < c < x < a + \delta$, segue $\left|\frac{f(x)}{g(x)} - L\right| = \l
 
 **Limite sinistro.** Si applica il caso destro alle funzioni riflesse $F(t) = f(-t)$ e $G(t) = g(-t)$ su $[-b, -a]$, osservando che $\frac{F'(t)}{G'(t)} = \frac{-f'(-t)}{-g'(-t)} = \frac{f'(-t)}{g'(-t)}$.
 
-**Limite bilatero.** Segue unendo il limite destro e il limite sinistro attorno a $x_0 \in (a, b)$.
+**Limite bilatero e a $+\infty$ ($0/0$).** Il caso bilatero unisce limite destro e sinistro attorno a $x_0 \in (a, b)$. Per $x \to +\infty$ si pone $F(t) = f(1/t)$ e $G(t) = g(1/t)$ (con $F(0) = G(0) = 0$) e ci si riduce al limite destro in $0^+$.
+
+**Forma $\infty/\infty$ ($x \to a^+$ e $x \to +\infty$).** Dato $\varepsilon > 0$, si fissa $c$ vicino ad $a$ (o grande a $+\infty$) dove $|\frac{f'}{g'} - L| < \varepsilon/2$ e $g(c) > 0$. Per $x$ abbastanza vicino ad $a^+$ (o grande) con $g(x) > g(c)$, il teorema di Cauchy su $[x, c]$ (o $[c, x]$) fornisce $\xi$ tale che
+$$\frac{f(x)}{g(x)} - L = \left(\frac{f'(\xi)}{g'(\xi)} - L\right)\frac{g(x) - g(c)}{g(x)} + \frac{f(c) - L g(c)}{g(x)}.$$
+Poiché $0 < \frac{g(x) - g(c)}{g(x)} \le 1$ e il secondo termine tende a $0$ perché $g(x) \to +\infty$, si ottiene $|\frac{f(x)}{g(x)} - L| < \varepsilon$.
 
 %% NODE N14
 %% TITLE Teorema "tappa-buchi" e Taylor–Lagrange
@@ -259,6 +265,8 @@ Analogamente se $f'(x_0) < 0$ ($f$ localmente decrescente in $x_0$).
 Per definizione di derivata, il rapporto incrementale $\frac{f(x) - f(x_0)}{x - x_0}$ tende a $f'(x_0) > 0$ per $x \to x_0$. Applicando la permanenza del segno in forma $\delta$ (Nodo~15), esiste $\delta > 0$ tale che
 $$0 < |x - x_0| < \delta \implies \frac{f(x) - f(x_0)}{x - x_0} > 0.$$
 Pertanto numeratore e denominatore hanno lo stesso segno: se $x < x_0$ allora $f(x) - f(x_0) < 0$, mentre se $x > x_0$ allora $f(x) - f(x_0) > 0$.
+
+**Monotonia debole $\Rightarrow f'(x_0) \ge 0$.** Se $f$ è monotona crescente su $(a, b)$ e derivabile in $x_0 \in (a, b)$, per $x > x_0$ il rapporto incrementale $\frac{f(x)-f(x_0)}{x-x_0}$ è $\ge 0$; per l'inverso della permanenza del segno (Nodo~15) si deduce $f'(x_0) \ge 0$ (e analogamente $f'(x_0) \le 0$ se decrescente).
 
 **Lemma ponte per Taylor–Peano.** Se $g$ è continua su $[a, b]$ e $g'(t) > 0$ per ogni $t \in (a, b)$, allora $g(a) \le g(b)$. Infatti, fissato un qualunque $u \in (a, b)$, poniamo $S = \{t \in [u, b] : g(u) \le g(t)\}$: per la completezza di $\mathbb{R}$ (Nodo~1) esiste $s = \sup S \in [u, b]$, che verifica $g(u) \le g(s)$ per continuità. Se fosse $s < b$, allora $s \in (a, b)$ e per crescenza locale in $s$ esisterebbe $t \in (s, b]$ con $g(t) > g(s) \ge g(u)$, assurdo. Dunque $s = b$ e $g(u) \le g(b)$ per ogni $u \in (a, b)$; passando al limite $u \to a^+$ per continuità si conclude $g(a) \le g(b)$.
 
@@ -308,7 +316,7 @@ Il caso $f''(x_0) < 0$ segue applicando il risultato precedente a $-f$.
 - Non può essere $f(c) < 0$: in tal caso $c < b$ (perché $f(b) \ge 0$), e per continuità esisterebbe $\delta > 0$ tale che $x = \min(c + \delta/2, b) > c$ verifichi $f(x) < 0$, ossia $x \in S$, contraddicendo $c = \sup S$.
 Pertanto $f(c) = 0$.
 
-**Valori intermedi.** Se $f(a) \le y \le f(b)$ si applica Bolzano a $x \mapsto f(x) - y$; se $f(b) \le y \le f(a)$ si applica Bolzano a $x \mapsto y - f(x)$.
+**Valori intermedi e immagine di un intervallo.** Se $f(a) \le y \le f(b)$ si applica Bolzano a $x \mapsto f(x) - y$; se $f(b) \le y \le f(a)$ si applica Bolzano a $x \mapsto y - f(x)$. Ne segue immediatamente che per ogni intervallo $I$, l'immagine $f(I)$ è a sua volta un intervallo (connesso rispetto all'ordine).
 
 %% NODE N20
 %% TITLE Teorema della media integrale
@@ -322,7 +330,7 @@ Dividendo per $b - a > 0$, la media $\mu = \frac{1}{b - a}\int_a^b f(x)\, dx$ so
 $$f(x_m) \le \mu \le f(x_M).$$
 Applicando il teorema dei valori intermedi (Nodo~19) a $f$ sull'intervallo di estremi $x_m$ e $x_M$ (che è contenuto in $[a, b]$), esiste $c \in [a, b]$ tale che $f(c) = \mu$, ossia $\int_a^b f(x)\, dx = f(c)\,(b - a)$.
 
-Per il TFC si usa anche la forma simmetrica valida per ogni $x \ne x_0$ in $[a, b]$: esiste $c$ tra $x_0$ e $x$ con $\frac{1}{x - x_0}\int_{x_0}^x f(t)\, dt = f(c)$.
+Per il TFC si usa anche la forma simmetrica valida per ogni $x \ne x_0$ in $[a, b]$: esiste $c$ tra $x_0$ e $x$ con $\frac{1}{x - x_0}\int_{x_0}^x f(t)\, dt = f(c)$. Inoltre, combinando Weierstrass (Nodo~8) e valori intermedi (Nodo~19), si ottiene $f([a, b]) = [f(x_m), f(x_M)]$.
 
 %% NODE N21
 %% TITLE Teorema Fondamentale del Calcolo (TFC: $F' = f$)
@@ -463,18 +471,109 @@ Poiché $L_\gamma$ è lineare su $\mathbb{R}[X]$, basta mostrare che per ogni mo
 - **$\mu = 2$ ($\alpha = 0, \beta = 0$):** allora $L_\gamma(u) = a u''$, quindi $L_\gamma\bigl(\frac{X^{d+2}}{a(d+2)(d+1)}\bigr) = X^d$ direttamente.
 
 %% NODE N30
-%% TITLE Condizione di Lipschitz $\Rightarrow$ unicità (Picard)
+%% TITLE Teorema di Picard–Lindelöf (esistenza locale e unicità)
 %% STATEMENT
+**Criterio di Lipschitz:** se $|\partial_y f(t, y)| \le H$ su $[y_1, y_2]$, allora $f$ è $H$-Lipschitziana in $y$.
+
 **Lemma di Grönwall:** se $\varphi$ è continua su $[t_0, t_1]$, $L \ge 0$ e $\varphi(t) \le C + L \int_{t_0}^t \varphi(s)\, ds$, allora $\varphi(t) \le C e^{L(t - t_0)}$.
 
-**Unicità di Picard–Lindelöf:** se $f(t, y)$ è $L$-Lipschitziana nella seconda variabile ($|f(t, u) - f(t, v)| \le L|u - v|$) su $[a, b]$, due soluzioni $y_1, y_2$ di $y' = f(t, y)$ con $y_1(t_0) = y_2(t_0)$ ($t_0 \in [a, b]$) coincidono su tutto $[a, b]$.
+**Picard–Lindelöf:** se $f(t, y)$ è continua, limitata da $M$ e $L$-Lipschitziana in $y$ sul rettangolo $[t_0 - a, t_0 + a] \times [y_0 - b, y_0 + b]$, allora esiste $\eta > 0$ ($\eta \le a$) tale che il problema di Cauchy $y' = f(t, y)$, $y(t_0) = y_0$ ammette un'**unica** soluzione su $[t_0 - \eta, t_0 + \eta]$ a valori in $[y_0 - b, y_0 + b]$.
 %% PROOF
-**Lemma di Grönwall.** Poniamo $G(t) = C + L \int_{t_0}^t \varphi(s)\, ds$ e $H(t) = G(t) e^{-L(t - t_0)}$. Per il TFC (Nodo~21), $G$ è continua su $[t_0, t_1]$ e derivabile su $(t_0, t_1)$ con $G'(t) = L\varphi(t)$. Pertanto
-$$H'(t) = \bigl(G'(t) - L G(t)\bigr) e^{-L(t - t_0)} = L\bigl(\varphi(t) - G(t)\bigr) e^{-L(t - t_0)} \le 0,$$
-poiché $\varphi(t) \le G(t)$ per ipotesi. Per \texttt{decrescente\_di\_deriv\_nonpos} (Nodo~11), $H(t) \le H(t_0) = C$, da cui $G(t) \le C e^{L(t - t_0)}$ e infine $\varphi(t) \le G(t) \le C e^{L(t - t_0)}$.
+**Lipschitz da derivata parziale limitata.** Per ogni $u < v$ in $[y_1, y_2]$, il teorema di Lagrange (Nodo~10) fornisce $c \in (u, v)$ con $|f(t, u) - f(t, v)| = |\partial_y f(t, c)|\,|u - v| \le H|u - v|$.
 
-**Unicità in avanti ($t \ge t_0$).** Sia $\varphi(t) = |y_1(t) - y_2(t)|$. Usando Torricelli–Barrow (Nodo~22) su $(y_1 - y_2)' = f(s, y_1(s)) - f(s, y_2(s))$ e la condizione $y_1(t_0) = y_2(t_0)$, si ottiene
-$$\varphi(t) = \left|\int_{t_0}^t \bigl(f(s, y_1(s)) - f(s, y_2(s))\bigr)\, ds\right| \le \int_{t_0}^t |f(s, y_1(s)) - f(s, y_2(s))|\, ds \le L \int_{t_0}^t \varphi(s)\, ds.$$
-Applicando il lemma di Grönwall con $C = 0$ si ricava $\varphi(t) \le 0$, dunque $y_1(t) = y_2(t)$.
+**Lemma di Grönwall e unicità.** Poniamo $G(t) = C + L \int_{t_0}^t \varphi(s)\, ds$ e $H(t) = G(t) e^{-L(t - t_0)}$. Per il TFC (Nodo~21), $H'(t) = L(\varphi(t) - G(t)) e^{-L(t - t_0)} \le 0$; per \texttt{decrescente\_di\_deriv\_nonpos} (Nodo~11), $H(t) \le C$ e quindi $\varphi(t) \le C e^{L(t - t_0)}$. Date due soluzioni $y_1, y_2$ con $y_1(t_0) = y_2(t_0)$, per Torricelli–Barrow (Nodo~22) $\varphi(t) = |y_1(t) - y_2(t)|$ verifica $\varphi(t) \le L \int_{t_0}^t \varphi(s)\, ds$, da cui $\varphi \equiv 0$ (e per $t \le t_0$ per riflessione temporale).
 
-**Unicità all'indietro ($t \le t_0$).** Si applica il caso in avanti alle funzioni riflesse $s \mapsto y_i(2t_0 - s)$ rispetto al campo $\tilde{f}(s, u) = -f(2t_0 - s, u)$, anch'esso $L$-Lipschitziano in $u$.
+**Esistenza locale (iterazioni di Picard).** Scegliamo $\delta = \min\bigl(a, \frac{b}{M+1}, \frac{1}{2(L+1)}\bigr) > 0$, così $M\delta \le b$ e $q = L\delta < 1$. Definiamo ricorsivamente su $I = [t_0 - \delta, t_0 + \delta]$:
+$$y_0(t) = y_0, \qquad y_{k+1}(t) = y_0 + \int_{t_0}^t f(s, y_k(s))\, ds.$$
+Per induzione ogni $y_k$ è continua su $I$, resta in $[y_0 - b, y_0 + b]$ e soddisfa la contrazione
+$$|y_{k+1}(t) - y_k(t)| \le (M\delta)\, q^k.$$
+Per somma telescopica geometrica, $|y_n(t) - y_m(t)| \le \frac{M\delta}{1 - q} q^m \to 0$ (Nodo~4). Per il criterio di Cauchy (Nodo~31) esiste $y(t) = \lim_k y_k(t)$, e la convergenza è uniforme su $I$: dunque $y$ è continua, resta in $[y_0 - b, y_0 + b]$ e il limite passa sotto il segno di integrale, dando $y(t) = y_0 + \int_{t_0}^t f(s, y(s))\, ds$. Per il TFC (Nodo~21), $y'(t) = f(t, y(t))$ su $(t_0 - \delta, t_0 + \delta)$; restringendo a $[t_0 - \delta/2, t_0 + \delta/2]$ l'unicità di Grönwall conclude il teorema.
+
+%% NODE N31
+%% TITLE Criterio di Cauchy per le successioni reali
+%% STATEMENT
+Una successione reale $(a_n)$ converge a un limite finito $L \in \mathbb{R}$ se e solo se è di Cauchy:
+$$\forall \varepsilon > 0,\ \exists N \in \mathbb{N},\ \forall m, n \ge N,\quad |a_m - a_n| < \varepsilon.$$
+%% PROOF
+**Convergente $\Rightarrow$ di Cauchy.** Se $a_n \to L$, dato $\varepsilon > 0$ esiste $N$ tale che $|a_n - L| < \varepsilon/2$ per ogni $n \ge N$. Per $m, n \ge N$, per disuguaglianza triangolare $|a_m - a_n| \le |a_m - L| + |a_n - L| < \varepsilon$.
+
+**Di Cauchy $\Rightarrow$ limitata.** Scegliendo $\varepsilon = 1$ esiste $N$ tale che $|a_n - a_N| < 1$ per $n \ge N$; dunque $|a_n| \le \max\{\max_{k \le N} |a_k|,\ |a_N| + 1\}$ per ogni $n \in \mathbb{N}$.
+
+**Di Cauchy $\Rightarrow$ convergente.** Essendo $(a_n)$ limitata, per Bolzano–Weierstrass (Nodo~6) esiste una sottosuccessione $(a_{\varphi(k)})$ convergente a un limite $L \in \mathbb{R}$. Dato $\varepsilon > 0$, scegliamo $N_1$ dalla condizione di Cauchy per $\varepsilon/2$ e $K$ tale che $|a_{\varphi(k)} - L| < \varepsilon/2$ per $k \ge K$. Posto $k_0 = \max(N_1, K)$, si ha $\varphi(k_0) \ge k_0 \ge N_1$, e per ogni $n \ge N_1$:
+$$|a_n - L| \le |a_n - a_{\varphi(k_0)}| + |a_{\varphi(k_0)} - L| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon.$$
+
+%% NODE N32
+%% TITLE Continuità e derivata della funzione inversa
+%% STATEMENT
+Sia $f$ strettamente crescente su $[a, b]$ ($a \le b$).
+1. $f$ è continua su $[a, b]$ se e solo se $f([a, b]) = [f(a), f(b)]$.
+2. Se $f$ è continua su $[a, b]$, esiste la funzione inversa $g : [f(a), f(b)] \to [a, b]$, ed essa è strettamente crescente e continua su $[f(a), f(b)]$.
+3. Se inoltre $f$ è derivabile in $x_0 \in (a, b)$ con $f'(x_0) \ne 0$, allora $g$ è derivabile in $y_0 = f(x_0)$ con
+$$g'(y_0) = \frac{1}{f'(x_0)}.$$
+%% PROOF
+**1. Caratterizzazione della continuità.** Se $f$ è continua, l'inclusione $f([a, b]) \subseteq [f(a), f(b)]$ segue dalla monotonia e quella opposta dal teorema dei valori intermedi (Nodo~19). Viceversa, se $f([a, b]) = [f(a), f(b)]$, dato $x_0 \in [a, b]$ e $\varepsilon > 0$, i valori $y_L = \max(f(a), f(x_0) - \varepsilon/2)$ e $y_R = \min(f(b), f(x_0) + \varepsilon/2)$ stanno nell'immagine, quindi hanno controimmagini $x_L, x_R \in [a, b]$; per stretta monotonia, ogni $x \in (x_L, x_R) \cap [a, b]$ soddisfa $|f(x) - f(x_0)| < \varepsilon$.
+
+**2. Esistenza e continuità dell'inversa.** Per il teorema dei valori intermedi (Nodo~19) $f : [a, b] \to [f(a), f(b)]$ è suriettiva, e per stretta monotonia è iniettiva: la sua inversa $g$ è strettamente crescente e ha immagine $g([f(a), f(b)]) = [a, b] = [g(f(a)), g(f(b))]$, quindi è continua per (1).
+
+**3. Derivata dell'inversa.** Poiché $g$ è continua in $y_0 = f(x_0)$ e $g(y) \ne x_0$ per $y \ne y_0$, per $y \to y_0$ si ha $g(y) \to x_0$ con $g(y) \ne x_0$. Riscrivendo il rapporto incrementale:
+$$\frac{g(y) - g(y_0)}{y - y_0} = \left(\frac{f(g(y)) - f(x_0)}{g(y) - x_0}\right)^{-1} \xrightarrow{y \to y_0} \frac{1}{f'(x_0)}.$$
+
+%% NODE N33
+%% TITLE Funzione monotona $\Rightarrow$ integrabile (Darboux)
+%% STATEMENT
+Ogni funzione monotona (crescente o decrescente) $f$ su un intervallo chiuso e limitato $[a, b]$ ($a \le b$) è integrabile secondo Darboux (e secondo Riemann/\texttt{IntervalIntegrable}).
+%% PROOF
+Supponiamo $f$ monotona crescente su $[a, b]$ (il caso $a = b$ è banale; il caso decrescente segue passando a $-f$). Fissato $\varepsilon > 0$, per la proprietà di Archimede (Nodo~2) scegliamo $n \in \mathbb{N}$ positivo tale che
+$$\frac{(f(b) - f(a))(b - a)}{n} < \varepsilon.$$
+Sulla partizione uniforme di $[a, b]$ in $n$ sottointervalli $I_k = [x_k, x_{k+1}]$ (Nodo~24), la monotonia garantisce che $\sup_{I_k} f = f(x_{k+1})$ e $\inf_{I_k} f = f(x_k)$. La differenza tra somma superiore e somma inferiore di Darboux è quindi una somma telescopica:
+$$S(f, n) - s(f, n) = \frac{b - a}{n} \sum_{k=0}^{n-1} \bigl(f(x_{k+1}) - f(x_k)\bigr) = \frac{(f(b) - f(a))(b - a)}{n} < \varepsilon.$$
+
+%% NODE N34
+%% TITLE Integrali impropri: Cauchy, confronto, assoluta $\Rightarrow$ semplice e campioni
+%% STATEMENT
+Sia $f$ integrabile su ogni $[a, b]$ ($b \ge a$). Valgono:
+1. **Criterio di Cauchy:** $\int_a^{+\infty} f$ converge se e solo se $\forall \varepsilon > 0,\ \exists M \ge a,\ \forall u, v$ con $M \le u \le v$, $|\int_u^v f| < \varepsilon$.
+2. **Confronto:** se $0 \le f \le g$ su $[a, +\infty)$ e $\int_a^{+\infty} g$ converge, allora converge anche $\int_a^{+\infty} f$.
+3. **Assoluta $\Rightarrow$ semplice:** se $\int_a^{+\infty} |f|$ converge, allora converge anche $\int_a^{+\infty} f$.
+4. **Confronto asintotico:** se $f \ge 0$, $g > 0$ e $f(x)/g(x) \to L > 0$, allora $\int_a^{+\infty} f$ e $\int_a^{+\infty} g$ hanno lo stesso carattere.
+5. **Campioni:** $\int_1^{+\infty} x^{-\alpha}\, dx$ converge ($= \frac{1}{\alpha - 1}$) per $\alpha > 1$ e diverge a $+\infty$ per $\alpha \le 1$; $\int_a^b (b - x)^{-\alpha}\, dx$ converge ($= \frac{(b-a)^{1-\alpha}}{1-\alpha}$) per $\alpha < 1$.
+%% PROOF
+**1. Criterio di Cauchy.** L'implicazione diretta segue dalla disuguaglianza triangolare su $\int_u^v f = \int_a^v f - \int_a^u f$. Per il viceversa, la successione $s_n = \int_a^{a+n} f$ è di Cauchy, quindi converge a un $L \in \mathbb{R}$ per il Nodo~31; per $b \ge a + N$, $|\int_a^b f - L| \le |\int_{a+N}^b f| + |s_N - L| < \varepsilon$.
+
+**2. Confronto.** La funzione $b \mapsto \int_a^b f$ è monotona crescente e superiormente limitata dal limite $L_g$ di $\int_a^b g$. La successione $s_n = \int_a^{a+n} f$ converge al proprio $\sup$ per il Nodo~5, e per monotonia lo stesso limite vale per $b \to +\infty$.
+
+**3. Assoluta $\Rightarrow$ semplice.** Da $|\int_u^v f| \le \int_u^v |f|$ la condizione di Cauchy per $|f|$ implica quella per $f$, quindi la convergenza per (1).
+
+**4. Confronto asintotico.** Definitivamente $\frac{L}{2} g(x) \le f(x) \le \frac{3L}{2} g(x)$; ci si riduce a (2) sulla coda $[c, +\infty)$.
+
+**5. Campioni.** Si calcolano le primitive esplicite tramite Torricelli–Barrow (Nodo~22): per $\alpha > 1$, $\int_1^b x^{-\alpha}\, dx = \frac{1 - b^{1-\alpha}}{\alpha - 1} \to \frac{1}{\alpha - 1}$; per $\alpha \le 1$, $x^{-\alpha} \ge x^{-1}$ e $\int_1^b x^{-1}\, dx = \ln b \to +\infty$; per $\alpha < 1$, $\int_a^t (b-x)^{-\alpha}\, dx = \frac{(b-a)^{1-\alpha} - (b-t)^{1-\alpha}}{1-\alpha} \to \frac{(b-a)^{1-\alpha}}{1-\alpha}$.
+
+%% NODE N35
+%% TITLE EDO lineare del 1° ordine $y' + a(x)y = b(x)$
+%% STATEMENT
+Siano $a, b$ continue su $[t_1, t_2]$ e $x_0 \in [t_1, t_2]$, $y_0 \in \mathbb{R}$. Posto $A(x) = \int_{x_0}^x a(t)\, dt$, il problema di Cauchy
+$$y'(x) + a(x)y(x) = b(x), \qquad y(x_0) = y_0$$
+ammette un'unica soluzione su $[t_1, t_2]$, data esplicitamente dalla formula del fattore integrante:
+$$y(x) = e^{-A(x)} \left(y_0 + \int_{x_0}^x b(t)\, e^{A(t)}\, dt\right).$$
+%% PROOF
+**Esistenza.** Per il TFC (Nodo~21), $A(x) = \int_{x_0}^x a(t)\, dt$ e $B(x) = \int_{x_0}^x b(t)e^{A(t)}\, dt$ sono continue su $[t_1, t_2]$ e derivabili su $(t_1, t_2)$ con $A' = a$ e $B' = b e^A$. Derivando $y(x) = e^{-A(x)}(y_0 + B(x))$:
+$$y'(x) = -a(x)e^{-A(x)}(y_0 + B(x)) + e^{-A(x)} b(x) e^{A(x)} = -a(x)y(x) + b(x),$$
+e $y(x_0) = e^0 (y_0 + 0) = y_0$.
+
+**Unicità (fattore integrante).** Se $y$ è una qualsiasi soluzione con $y(x_0) = y_0$, poniamo $z(x) = y(x)e^{A(x)}$. Su $(t_1, t_2)$ si ha
+$$z'(x) = (y'(x) + a(x)y(x))e^{A(x)} = b(x)e^{A(x)}.$$
+Nel caso omogeneo ($b \equiv 0$), $z' = 0$ e per \texttt{costante\_di\_deriv\_zero} (Nodo~11) $z(x) = z(x_0) = y_0$, ossia $y(x) = y_0 e^{-A(x)}$. Nel caso generale, per Torricelli–Barrow (Nodo~22), $z(x) - y_0 = \int_{x_0}^x b(t)e^{A(t)}\, dt$, e moltiplicando per $e^{-A(x)}$ si ottiene la formula risolutiva.
+
+%% NODE N36
+%% TITLE Integrale generale EDO del 2° ordine a coeff. costanti (3 casi di $\Delta$)
+%% STATEMENT
+Per l'equazione omogenea $a y'' + b y' + c y = 0$ ($a \ne 0$) su $[t_1, t_2]$, posto $\Delta = b^2 - 4ac$, ogni soluzione si scrive in modo unico come combinazione lineare $c_1 y_1 + c_2 y_2$ dove:
+1. **$\Delta > 0$:** $y_1(x) = e^{r_1 x}$, $y_2(x) = e^{r_2 x}$ con $r_{1,2} = \frac{-b \pm \sqrt{\Delta}}{2a}$;
+2. **$\Delta = 0$:** $y_1(x) = e^{r x}$, $y_2(x) = x e^{r x}$ con $r = -\frac{b}{2a}$;
+3. **$\Delta < 0$:** $y_1(x) = e^{\alpha x}\cos(\beta x)$, $y_2(x) = e^{\alpha x}\sin(\beta x)$ con $\alpha = -\frac{b}{2a}$, $\beta = \frac{\sqrt{-\Delta}}{2a}$.
+%% PROOF
+In ciascuno dei tre casi si verifica per derivazione diretta che $(y_1, y_1')$ e $(y_2, y_2')$ risolvono l'equazione omogenea e si calcola il wronskiano in $x_0 \in [t_1, t_2]$, applicando poi \texttt{wronskiano\_base\_soluzioni} (Nodo~28):
+- **$\Delta > 0$:** poiché $a r_i^2 + b r_i + c = 0$, $e^{r_1 x}$ ed $e^{r_2 x}$ sono soluzioni, e $W(x_0) = (r_2 - r_1)e^{(r_1+r_2)x_0} \ne 0$ perché $r_2 - r_1 = -\frac{\sqrt{\Delta}}{a} \ne 0$.
+- **$\Delta = 0$:** poiché $2ar + b = 0$ e $ar^2 + br + c = 0$, sia $e^{rx}$ sia $x e^{rx}$ sono soluzioni, e $W(x_0) = e^{2r x_0} \ne 0$.
+- **$\Delta < 0$:** poiché $2\alpha = -b/a$ e $\alpha^2 + \beta^2 = c/a$, le funzioni reali $y_1(x) = \mathrm{Re}(e^{(\alpha + i\beta)x}) = e^{\alpha x}\cos(\beta x)$ e $y_2(x) = \mathrm{Im}(e^{(\alpha + i\beta)x}) = e^{\alpha x}\sin(\beta x)$ (formula di Eulero, per cui l'unità immaginaria $i$ sparisce passando a parte reale e immaginaria) sono soluzioni reali con wronskiano
+$$W(x_0) = \beta e^{2\alpha x_0}\bigl(\cos^2(\beta x_0) + \sin^2(\beta x_0)\bigr) = \beta e^{2\alpha x_0} \ne 0.$$

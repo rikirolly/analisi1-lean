@@ -77,4 +77,19 @@ theorem teorema_valori_intermedi {f : ℝ → ℝ} {a b y : ℝ} (hab : a ≤ b)
       (continuousOn_const.sub hcont) (by linarith) (by linarith)
     exact ⟨c, hc, by linarith⟩
 
+/-- Immagine continua di un intervallo: se `I` è un intervallo (`OrdConnected`) e `f` è continua
+su `I`, allora `f '' I` è un intervallo (contiene ogni valore compreso tra due suoi punti). -/
+theorem immagine_intervallo_ordConnected {f : ℝ → ℝ} {I : Set ℝ}
+    (hI : I.OrdConnected) (hcont : ContinuousOn f I) :
+    (f '' I).OrdConnected := by
+  refine ⟨?_⟩
+  rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ y ⟨hy1, hy2⟩
+  rcases le_total a b with hab | hba
+  · have hsub : Icc a b ⊆ I := hI.out ha hb
+    obtain ⟨c, hc, hfc⟩ := teorema_valori_intermedi hab (hcont.mono hsub) (Or.inl ⟨hy1, hy2⟩)
+    exact ⟨c, hsub hc, hfc⟩
+  · have hsub : Icc b a ⊆ I := hI.out hb ha
+    obtain ⟨c, hc, hfc⟩ := teorema_valori_intermedi hba (hcont.mono hsub) (Or.inr ⟨hy1, hy2⟩)
+    exact ⟨c, hsub hc, hfc⟩
+
 end Analisi1

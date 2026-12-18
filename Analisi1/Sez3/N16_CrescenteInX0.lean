@@ -51,6 +51,29 @@ theorem decrescente_in_x0 {f : ℝ → ℝ} {x₀ d : ℝ}
   · intro hlt; linarith [(h x hdist).1 hlt]
   · intro hgt; linarith [(h x hdist).2 hgt]
 
+/-- Monotonia debole ⇒ `f'(x₀) ≥ 0`: se `f` è monotona crescente su `(a, b)` e derivabile
+in `x₀ ∈ (a, b)`, allora `f'(x₀) ≥ 0` (via `permanenza_segno_inverso` di `N15`). -/
+theorem deriv_nonneg_of_monotoneOn {f : ℝ → ℝ} {a b x₀ d : ℝ}
+    (hx₀ : x₀ ∈ Set.Ioo a b) (hmono : MonotoneOn f (Set.Ioo a b))
+    (hd : HasDerivAt f d x₀) : 0 ≤ d := by
+  have hslope : Tendsto (fun x => (f x - f x₀) / (x - x₀)) (nhdsWithin x₀ (Set.Ioi x₀)) (nhds d) :=
+    ((hasDerivAt_iff_tendsto_slope.mp hd).congr fun x => by simp [slope_def_field]).mono_left
+      (nhdsWithin_mono x₀ fun x hx => ne_of_gt hx)
+  have hev : ∀ᶠ x in nhdsWithin x₀ (Set.Ioi x₀), 0 ≤ (f x - f x₀) / (x - x₀) := by
+    filter_upwards [Ioo_mem_nhdsGT hx₀.2] with x hx
+    have hfx : f x₀ ≤ f x := hmono hx₀ ⟨lt_trans hx₀.1 hx.1, hx.2⟩ hx.1.le
+    exact div_nonneg (by linarith) (by linarith [hx.1])
+  exact permanenza_segno_inverso hslope hev
+
+/-- Monotonia debole decrescente ⇒ `f'(x₀) ≤ 0`. -/
+theorem deriv_nonpos_of_antitoneOn {f : ℝ → ℝ} {a b x₀ d : ℝ}
+    (hx₀ : x₀ ∈ Set.Ioo a b) (hanti : AntitoneOn f (Set.Ioo a b))
+    (hd : HasDerivAt f d x₀) : d ≤ 0 := by
+  have hmono : MonotoneOn (fun x => -f x) (Set.Ioo a b) := fun x hx y hy hxy =>
+    neg_le_neg (hanti hx hy hxy)
+  have h := deriv_nonneg_of_monotoneOn hx₀ hmono hd.neg
+  linarith
+
 /-- Lemma ponte usato da Taylor–Peano: se `g` è continua su `[a, b]` e `g'(t) > 0`
 per ogni `t ∈ (a, b)`, allora `g a ≤ g b` (dimostrato direttamente da `crescente_in_x0`
 e `completezza_sup`). -/
