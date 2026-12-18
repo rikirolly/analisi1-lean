@@ -11,8 +11,10 @@ Formalizzazione completa e collegata in **Lean 4 (`v4.36.0`) + Mathlib (`v4.36.0
 - `Analisi1/Sez3/` — Dal segno del rapporto incrementale (`N15_PermanenzaSegno` … `N18_ConvessaInX0`)
 - `Analisi1/Sez4/` — Dalla continuità agli integrali e alle EDO (`N19_BolzanoValoriIntermedi` … `N30_Picard`)
 - `Analisi1.lean` — Modulo radice che importa tutti i 30 nodi
-- `scripts/build_html.py` — Generatore della mappa HTML interattiva (deriva gli archi **automaticamente** dagli `import` reali)
-- `docs/index.html` — Pagina HTML autonoma con grafo SVG cliccabile, catena delle dipendenze e codice Lean 4 evidenziato
+- `proofs/dimostrazioni.tex` — Enunciati e dimostrazioni in LaTeX allineate 1-a-1 ai 30 file `.lean`
+- `scripts/build_html.py` — Generatore della mappa HTML interattiva (deriva gli archi **automaticamente** dagli `import` reali e integra le dimostrazioni LaTeX con KaTeX)
+- `docs/index.html` — Pagina HTML con grafo SVG cliccabile, catena delle dipendenze, dimostrazione LaTeX (vista KaTeX / sorgente `.tex`) e codice Lean 4 evidenziato
+- `docs/dimostrazioni.tex` — Documento LaTeX completo esportabile e compilabile con `pdflatex` / Overleaf
 
 ## Dipendenze formali reali (38 archi, DAG puro)
 

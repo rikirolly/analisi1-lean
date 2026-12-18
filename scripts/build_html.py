@@ -6,8 +6,60 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PROOFS_TEX = ROOT / "proofs" / "dimostrazioni.tex"
 OUT = ROOT / "docs" / "index.html"
+OUT_TEX = ROOT / "docs" / "dimostrazioni.tex"
 OUT.parent.mkdir(parents=True, exist_ok=True)
+
+
+def parse_proofs_tex(path: Path) -> dict[str, dict[str, str]]:
+    """Legge i blocchi %% NODE Nxx da proofs/dimostrazioni.tex."""
+    text = path.read_text(encoding="utf-8")
+    parts = re.split(r'^%% NODE (N\d+)\s*$', text, flags=re.MULTILINE)
+    result: dict[str, dict[str, str]] = {}
+    for i in range(1, len(parts), 2):
+        nid = parts[i].strip()
+        body = parts[i + 1]
+        m_title = re.search(r'^%% TITLE\s+(.*)$', body, flags=re.MULTILINE)
+        m_stmt = re.search(r'^%% STATEMENT\s*\n(.*?)^%% PROOF\s*\n(.*)$', body, flags=re.MULTILINE | re.DOTALL)
+        if not (m_title and m_stmt):
+            raise ValueError(f"Blocco malformato per {nid} in {path}")
+        title_tex = m_title.group(1).strip()
+        stmt_tex = m_stmt.group(1).strip()
+        proof_tex = m_stmt.group(2).strip()
+        raw_tex = (
+            f"\\begin{{theorem}}[{title_tex}]\n{stmt_tex}\n\\end{{theorem}}\n\n"
+            f"\\begin{{proof}}\n{proof_tex}\n\\end{{proof}}"
+        )
+        result[nid] = {
+            "titleTex": title_tex,
+            "statementTex": stmt_tex,
+            "proofTex": proof_tex,
+            "rawTex": raw_tex,
+        }
+    return result
+
+
+def md_lists_to_latex(s: str) -> str:
+    """Converte **grassetto** e liste '- ' nel file .tex esportato."""
+    s = re.sub(r'\*\*([^*]+)\*\*', r'\\textbf{\1}', s)
+    lines = s.splitlines()
+    out = []
+    in_list = False
+    for line in lines:
+        if line.startswith("- "):
+            if not in_list:
+                out.append(r"\begin{itemize}")
+                in_list = True
+            out.append(r"  \item " + line[2:])
+        else:
+            if in_list:
+                out.append(r"\end{itemize}")
+                in_list = False
+            out.append(line)
+    if in_list:
+        out.append(r"\end{itemize}")
+    return "\n".join(out)
 
 # Coordinate SVG fedeli alla disposizione dell'immagine originale
 # Palette per gruppo semantico (come nel diagramma)
@@ -236,6 +288,10 @@ CORE_EDGES = {
     ("N28", "N29"),
 }
 
+proofs_by_id = parse_proofs_tex(PROOFS_TEX)
+missing_proofs = [n["id"] for n in NODES if n["id"] not in proofs_by_id]
+assert not missing_proofs, f"Dimostrazioni LaTeX mancanti per: {missing_proofs}"
+
 EDGES = []
 data_nodes = []
 total_theorems = 0
@@ -270,6 +326,7 @@ for n in NODES:
         else:
             kind = "extra"
         EDGES.append((src_id, n["id"], kind, hits))
+    pf = proofs_by_id[n["id"]]
     item = dict(n)
     item["module"] = module_name
     item["code"] = code
@@ -277,7 +334,51 @@ for n in NODES:
     item["decls"] = decls
     item["imports"] = imports
     item["usedFrom"] = used_map
+    item["titleTex"] = pf["titleTex"]
+    item["statementTex"] = pf["statementTex"]
+    item["proofTex"] = pf["proofTex"]
+    item["rawTex"] = pf["rawTex"]
     data_nodes.append(item)
+
+# Genera anche il sorgente LaTeX completo esportabile docs/dimostrazioni.tex
+sec_titles = {
+    1: r"Sezione 1 $\cdot$ Dalla completezza di $\mathbb{R}$",
+    2: r"Sezione 2 $\cdot$ Da Weierstrass alle derivate",
+    3: r"Sezione 3 $\cdot$ Dal segno del rapporto incrementale",
+    4: r"Sezione 4 $\cdot$ Dalla continuità agli integrali e alle EDO",
+}
+tex_doc = [
+    r"\documentclass[11pt,a4paper]{article}",
+    r"\usepackage[utf8]{inputenc}",
+    r"\usepackage[T1]{fontenc}",
+    r"\usepackage[italian]{babel}",
+    r"\usepackage{amsmath,amssymb,amsthm}",
+    r"\usepackage[margin=2.2cm]{geometry}",
+    r"\usepackage{hyperref}",
+    r"\newtheorem{theorem}{Teorema}[section]",
+    r"\title{Analisi 1 in Lean 4 -- Dimostrazioni}",
+    r"\author{Repository \href{https://github.com/rikirolly/analisi1-lean}{\texttt{rikirolly/analisi1-lean}}}",
+    r"\date{}",
+    r"\begin{document}",
+    r"\maketitle",
+    r"\tableofcontents",
+    r"\bigskip",
+]
+cur_sec = 0
+for n in data_nodes:
+    if n["sez"] != cur_sec:
+        cur_sec = n["sez"]
+        tex_doc.append(f"\n\\section*{{{sec_titles[cur_sec]}}}")
+        tex_doc.append(f"\\addcontentsline{{toc}}{{section}}{{{sec_titles[cur_sec]}}}")
+    tex_doc.append(f"\n% {n['id']} ({n['file']})")
+    tex_doc.append(f"\\begin{{theorem}}[{n['id']} -- {n['titleTex']}]")
+    tex_doc.append(md_lists_to_latex(n["statementTex"]))
+    tex_doc.append(r"\end{theorem}")
+    tex_doc.append(r"\begin{proof}")
+    tex_doc.append(md_lists_to_latex(n["proofTex"]))
+    tex_doc.append(r"\end{proof}")
+tex_doc.append("\n\\end{document}\n")
+OUT_TEX.write_text("\n".join(tex_doc), encoding="utf-8")
 
 payload = {
     "nodes": data_nodes,
@@ -300,6 +401,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Analisi 1 in Lean 4 — Mappa interattiva delle dimostrazioni</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <style>
 :root {
   --bg: #f6f7fb;
@@ -578,6 +682,65 @@ pre.lean {
 .tok-cm { color: #7c879d; font-style: italic; }
 .tok-num { color: #ffa94d; }
 .tok-str { color: #8ce99a; }
+.proof-wrap {
+  margin-bottom: 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.proof-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 8px 12px;
+  background: var(--panel-alt);
+  border-bottom: 1px solid var(--border);
+}
+.proof-head h3 {
+  margin: 0 auto 0 0; font-size: 11.5px; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--muted);
+}
+.proof-head button {
+  padding: 3px 9px; border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel); color: var(--text);
+  font-size: 11.5px; cursor: pointer;
+}
+.proof-head button:hover { border-color: var(--accent); }
+.proof-head button.active {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+.proof-body {
+  padding: 13px 16px;
+  font-size: 13.7px; line-height: 1.62;
+  color: var(--text);
+}
+.proof-body p { margin: 0 0 9px 0; }
+.proof-body p:last-child { margin-bottom: 0; }
+.proof-body ul, .proof-body ol { margin: 4px 0 9px 20px; padding: 0; }
+.proof-body li { margin-bottom: 4px; }
+.proof-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; padding: 1px 5px; border-radius: 4px;
+  background: var(--panel-alt); border: 1px solid var(--border);
+}
+.proof-body .katex-display {
+  margin: 8px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0;
+}
+pre.tex-src {
+  margin: 0; padding: 12px 14px;
+  overflow: auto; max-height: 46vh;
+  background: var(--code-bg); color: var(--code-fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; line-height: 1.5;
+  white-space: pre-wrap; word-break: break-word;
+}
+a.ctrl-link {
+  padding: 6px 10px; border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel); color: var(--text);
+  font-size: 12.5px; text-decoration: none;
+}
+a.ctrl-link:hover { border-color: var(--accent); }
 .nav-foot {
   display: flex; justify-content: space-between; margin-top: 14px; gap: 10px;
 }
@@ -610,6 +773,7 @@ pre.lean {
         <option value="4">Sez. 4 · Integrali ed EDO (12)</option>
       </select>
       <button class="ctrl" id="toggleExtra" title="Mostra/nascondi archi di dipendenza aggiuntivi estratti dagli import Lean">Tutti gli archi</button>
+      <a class="ctrl-link" href="dimostrazioni.tex" download title="Scarica tutte le 30 dimostrazioni in un unico file LaTeX">PDF/LaTeX (.tex)</a>
       <button class="ctrl" id="themeBtn">Tema scuro</button>
     </div>
   </header>
@@ -662,6 +826,7 @@ DATA.edges.forEach(e => {
 let selectedId = "N01";
 let highlightMode = "direct"; // direct | ancestors | descendants
 let showExtra = false;
+let proofMode = "rendered"; // rendered | source
 let searchTerm = "";
 let sezFilter = "all";
 
@@ -903,6 +1068,72 @@ function highlightLean(src) {
   }).join("\n");
 }
 
+function renderRichTex(raw) {
+  // Protegge i blocchi matematici $$...$$ e $...$ prima dell'escape HTML
+  const mathTokens = [];
+  const stash = (m) => {
+    const idx = mathTokens.length;
+    mathTokens.push(m);
+    return `@@MATH_${idx}@@`;
+  };
+  let s = raw.replace(/\$\$[\s\S]*?\$\$/g, stash);
+  s = s.replace(/\$(?!\s)([^$\n]+?)\$/g, stash);
+  s = escapeHtml(s);
+  s = s.replace(/\\texttt\{([^}]+)\}/g, (_, t) => `<code>${t.replace(/\\_/g, "_")}</code>`);
+  s = s.replace(/\\textbf\{([^}]+)\}/g, (_, t) => `<strong>${t}</strong>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/Nodo~(\d+)/g, "Nodo $1");
+  s = s.replace(/---/g, "—").replace(/--/g, "–");
+
+  // Converte blocchi di testo separati da riga vuota in <p>, <ul>, <ol>
+  const blocks = s.split(/\n{2,}/);
+  const htmlBlocks = blocks.map(blk => {
+    const lines = blk.split("\n");
+    const out = [];
+    let listType = null;
+    const closeList = () => { if (listType) { out.push(`</${listType}>`); listType = null; } };
+    for (const line of lines) {
+      const mUl = line.match(/^\s*-\s+(.*)$/);
+      const mOl = line.match(/^\s*(\d+)\.\s+(.*)$/);
+      if (mUl) {
+        if (listType !== "ul") { closeList(); out.push("<ul>"); listType = "ul"; }
+        out.push(`<li>${mUl[1]}</li>`);
+      } else if (mOl) {
+        if (listType !== "ol") { closeList(); out.push("<ol>"); listType = "ol"; }
+        out.push(`<li>${mOl[2]}</li>`);
+      } else {
+        closeList();
+        out.push(line);
+      }
+    }
+    closeList();
+    // Se il blocco contiene liste, evita di avvolgerle dentro <p>
+    const joined = out.join("\n");
+    if (/^\s*<(ul|ol)>/.test(joined)) return joined;
+    return `<p>${joined.replace(/\n/g, "<br>")}</p>`;
+  });
+
+  let html = htmlBlocks.join("\n");
+  html = html.replace(/@@MATH_(\d+)@@/g, (_, idx) => escapeHtml(mathTokens[Number(idx)]));
+  return html;
+}
+
+function applyKatex(rootEl) {
+  if (!rootEl) return;
+  if (typeof window.renderMathInElement === "function") {
+    try {
+      window.renderMathInElement(rootEl, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false,
+        strict: "ignore"
+      });
+    } catch (_) { /* fallback al sorgente */ }
+  }
+}
+
 function renderDetail() {
   const n = byId[selectedId];
   const pane = document.getElementById("detail");
@@ -948,10 +1179,10 @@ function renderDetail() {
       <button class="ctrl ${highlightMode === "direct" ? "active" : ""}" id="btnDir">Solo dirette</button>
     </div>
 
-    <div class="block">
+    <div class="block" id="stmtBlock">
       <h3>Enunciato matematico</h3>
-      <p>${escapeHtml(n.statement)}</p>
-      <p>${escapeHtml(n.note)}</p>
+      <div class="proof-body" style="padding:0">${renderRichTex(n.statementTex)}</div>
+      <p style="margin-top:8px;font-size:12.5px;color:var(--muted)">${escapeHtml(n.note)}</p>
     </div>
 
     <div class="dep-grid">
@@ -968,6 +1199,18 @@ function renderDetail() {
     <div class="block">
       <h3>Dichiarazioni Lean 4 nel modulo (${n.decls.length})</h3>
       <div class="decl-list">${declHtml}</div>
+    </div>
+
+    <div class="proof-wrap">
+      <div class="proof-head">
+        <h3>Dimostrazione (LaTeX)</h3>
+        <button id="btnProofRender" class="${proofMode === "rendered" ? "active" : ""}">Vista</button>
+        <button id="btnProofSrc" class="${proofMode === "source" ? "active" : ""}">Sorgente .tex</button>
+        <button id="copyTexBtn">Copia .tex</button>
+      </div>
+      ${proofMode === "rendered"
+        ? `<div class="proof-body" id="proofRendered">${renderRichTex(n.proofTex)}</div>`
+        : `<pre class="tex-src">${escapeHtml(n.rawTex)}</pre>`}
     </div>
 
     <div class="code-wrap">
@@ -998,6 +1241,17 @@ function renderDetail() {
   document.getElementById("btnAnc").onclick = () => { highlightMode = "ancestors"; renderGraph(); renderDetail(); };
   document.getElementById("btnDesc").onclick = () => { highlightMode = "descendants"; renderGraph(); renderDetail(); };
   document.getElementById("btnDir").onclick = () => { highlightMode = "direct"; renderGraph(); renderDetail(); };
+  document.getElementById("btnProofRender").onclick = () => { proofMode = "rendered"; renderDetail(); };
+  document.getElementById("btnProofSrc").onclick = () => { proofMode = "source"; renderDetail(); };
+  document.getElementById("copyTexBtn").onclick = async (ev) => {
+    try {
+      await navigator.clipboard.writeText(n.rawTex);
+      ev.target.textContent = "Copiato!";
+      setTimeout(() => { ev.target.textContent = "Copia .tex"; }, 1400);
+    } catch {
+      ev.target.textContent = "Errore copia";
+    }
+  };
   document.getElementById("copyBtn").onclick = async (ev) => {
     try {
       await navigator.clipboard.writeText(n.code);
@@ -1007,6 +1261,8 @@ function renderDetail() {
       ev.target.textContent = "Errore copia";
     }
   };
+  applyKatex(document.getElementById("stmtBlock"));
+  if (proofMode === "rendered") applyKatex(document.getElementById("proofRendered"));
 }
 
 document.getElementById("search").addEventListener("input", e => {
@@ -1031,6 +1287,10 @@ document.getElementById("themeBtn").addEventListener("click", e => {
 
 renderGraph();
 renderDetail();
+window.addEventListener("load", () => {
+  applyKatex(document.getElementById("stmtBlock"));
+  if (proofMode === "rendered") applyKatex(document.getElementById("proofRendered"));
+});
 </script>
 </body>
 </html>
@@ -1039,4 +1299,5 @@ renderDetail();
 html = HTML_TEMPLATE.replace("__PAYLOAD__", json.dumps(payload, ensure_ascii=False))
 OUT.write_text(html, encoding="utf-8")
 print(f"Generated {OUT} ({OUT.stat().st_size:,} bytes)")
+print(f"Generated {OUT_TEX} ({OUT_TEX.stat().st_size:,} bytes)")
 print(f"Stats: {payload['stats']}")
