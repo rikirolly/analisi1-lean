@@ -34,18 +34,20 @@ Poiché $s - 1 < s$, il numero $s - 1$ non può essere maggiorante di $S$: esist
 $$s < n + 1 \in S,$$
 contraddicendo il fatto che $s$ è maggiorante di $S$.
 
-Per i corollari: dato $\varepsilon > 0$, si applica la proprietà a $\frac{1}{\varepsilon}$ ottenendo $n > \frac{1}{\varepsilon} > 0$, cioè $\frac{1}{n} < \varepsilon$; dati $x > 0$ e $y \in \mathbb{R}$, la si applica a $\frac{y}{x}$ ottenendo $n > \frac{y}{x}$, cioè $y < nx$.
+**Corollario 1 — Reciproci arbitrariamente piccoli.** Dato $\varepsilon > 0$, si applica la proprietà a $\frac{1}{\varepsilon}$ ottenendo $n > \frac{1}{\varepsilon} > 0$, cioè $\frac{1}{n} < \varepsilon$.
+
+**Corollario 2 — Multipli arbitrariamente grandi.** Dati $x > 0$ e $y \in \mathbb{R}$, la si applica a $\frac{y}{x}$ ottenendo $n > \frac{y}{x}$, cioè $y < nx$.
 
 %% NODE N03
 %% TITLE Densità di $\mathbb{Q}$ in $\mathbb{R}$
 %% STATEMENT
 Per ogni coppia di numeri reali $x < y$ esiste un razionale $q \in \mathbb{Q}$ tale che $x < q < y$.
 %% PROOF
-Dimostriamo prima che per ogni $t \in \mathbb{R}$ esiste un intero $k \in \mathbb{Z}$ con $t < k \le t + 1$:
+**Lemma dell’intero successivo.** Per ogni $t \in \mathbb{R}$ esiste un intero $k \in \mathbb{Z}$ con $t < k \le t + 1$:
 - se $t \ge 0$, per la proprietà di Archimede (Nodo~2) l'insieme $\{m \in \mathbb{N} : t < m\}$ è non vuoto; sia $m$ il suo minimo. Allora $t < m$, e se $m > 0$ la minimalità dà $m - 1 \le t$, ossia $m \le t + 1$ (se $m = 0$ vale banalmente $0 \le t + 1$);
 - se $t < 0$, per Archimede esiste $n \in \mathbb{N}$ con $-t < n$, dunque $t + n \ge 0$; applicando il caso precedente a $t + n$ si trova $m \in \mathbb{N}$ e si pone $k = m - n \in \mathbb{Z}$.
 
-Ora, dati $x < y$, poniamo $\varepsilon = y - x > 0$. Per Archimede esiste $n \in \mathbb{N}$ con $n > 0$ e $\frac{1}{n} < y - x$, cioè $nx + 1 < ny$. Scegliendo $k \in \mathbb{Z}$ tale che $nx < k \le nx + 1$, otteniamo
+**Densità dei razionali.** Dilatiamo l’intervallo finché la sua lunghezza supera uno. Dati $x < y$, poniamo $\varepsilon = y - x > 0$. Per Archimede esiste $n \in \mathbb{N}$ con $n > 0$ e $\frac{1}{n} < y - x$, cioè $nx + 1 < ny$. Applicando il lemma dell’intero successivo a $t=nx$ e scegliendo $k \in \mathbb{Z}$ tale che $nx < k \le nx + 1$, otteniamo
 $$nx < k \le nx + 1 < ny.$$
 Dividendo per $n > 0$ e ponendo $q = \frac{k}{n} \in \mathbb{Q}$, si conclude $x < q < y$.
 
@@ -61,15 +63,15 @@ Per ogni $x \ge -1$ e $n \in \mathbb{N}$ vale $1 + nx \le (1 + x)^n$. Da essa se
 **Bernoulli.** Si procede per induzione su $n$: per $n = 0$ si ha $1 \le 1$. Supponendo $1 + kx \le (1 + x)^k$, poiché $1 + x \ge 0$ e $k x^2 \ge 0$,
 $$1 + (k + 1)x \le 1 + (k + 1)x + kx^2 = (1 + kx)(1 + x) \le (1 + x)^k (1 + x) = (1 + x)^{k+1}.$$
 
-**1.** Per $a > 1$, poniamo $h = a - 1 > 0$. Per Bernoulli $a^n = (1 + h)^n \ge 1 + nh$. Dato $M \in \mathbb{R}$, per la proprietà di Archimede (Nodo~2) esiste $N$ con $N > \frac{M - 1}{h}$; per ogni $n \ge N$ segue $a^n \ge 1 + nh \ge M$.
+**1. Potenze con base maggiore di uno.** Per $a > 1$, poniamo $h = a - 1 > 0$. Per Bernoulli $a^n = (1 + h)^n \ge 1 + nh$. Dato $M \in \mathbb{R}$, per la proprietà di Archimede (Nodo~2) esiste $N$ con $N > \frac{M - 1}{h}$; per ogni $n \ge N$ segue $a^n \ge 1 + nh \ge M$.
 
-**2.** Se $a = 0$ la successione è definitivamente nulla; se $0 < |a| < 1$, allora $|a|^{-1} > 1$, quindi $(|a|^{-1})^n \to +\infty$ per (1) e $|a^n| = \big((|a|^{-1})^n\big)^{-1} \to 0$.
+**2. Potenze con base di modulo minore di uno.** Se $a = 0$ la successione è definitivamente nulla; se $0 < |a| < 1$, allora $|a|^{-1} > 1$, quindi $(|a|^{-1})^n \to +\infty$ per (1) e $|a^n| = \big((|a|^{-1})^n\big)^{-1} \to 0$.
 
-**3.** Per $a > 1$, poniamo $h_n = a^{1/n} - 1 \ge 0$. Per Bernoulli, $1 + n h_n \le (1 + h_n)^n = a$, quindi
+**3. Radice ennesima.** Per $a > 1$, poniamo $h_n = a^{1/n} - 1 \ge 0$. Per Bernoulli, $1 + n h_n \le (1 + h_n)^n = a$, quindi
 $$1 \le a^{1/n} \le 1 + \frac{a - 1}{n}.$$
 Poiché il termine destro tende a $1$, per il teorema del confronto $a^{1/n} \to 1$. Per $0 < a < 1$ si passa al reciproco $a^{-1} > 1$; per $a = 1$ è costante.
 
-**4.** Se $a = 0$ è ovvio. Altrimenti, per Archimede esiste $k \in \mathbb{N}$ con $|a| < k$, così $r = \frac{|a|}{k} \in [0, 1)$. Per induzione su $m \ge 0$, poiché $\frac{|a|}{k + j + 1} \le r$,
+**4. Potenze e fattoriale.** Se $a = 0$ è ovvio. Altrimenti, per Archimede esiste $k \in \mathbb{N}$ con $|a| < k$, così $r = \frac{|a|}{k} \in [0, 1)$. Per induzione su $m \ge 0$, poiché $\frac{|a|}{k + j + 1} \le r$,
 $$\frac{|a|^{k+m}}{(k + m)!} \le \frac{|a|^k}{k!} \, r^m.$$
 Per (2) si ha $r^{n-k} \to 0$, e per confronto $\frac{a^n}{n!} \to 0$.
 
@@ -97,11 +99,15 @@ Infine, se $(a_n)$ è decrescente, si applica il risultato crescente a $(-a_n)$:
 %% STATEMENT
 Ogni successione reale limitata $(a_n)$ ammette una sottosuccessione convergente $(a_{\varphi(k)})$ con $\varphi : \mathbb{N} \to \mathbb{N}$ strettamente crescente.
 %% PROOF
-Definiamo $n \in \mathbb{N}$ **punto di picco** di $(a_n)$ se
+**Lemma della sottosuccessione monotona.** Ogni successione reale, anche non limitata, ammette una sottosuccessione monotona.
+
+**Dimostrazione del lemma.** Definiamo $n \in \mathbb{N}$ **punto di picco** di $(a_n)$ se
 $$\forall m \ge n, \quad a_m \le a_n.$$
 Si distinguono due casi:
-- **Infiniti punti di picco:** possiamo costruire ricorsivamente una successione strettamente crescente di indici $\varphi(0) < \varphi(1) < \dots$ tutti punti di picco. Poiché $\varphi(i) < \varphi(j)$ per $i < j$ e $\varphi(i)$ è un picco, risulta $a_{\varphi(j)} \le a_{\varphi(i)}$: la sottosuccessione $(a_{\varphi(k)})$ è **decrescente**. Essendo $(a_n)$ limitata, lo è anche inferiormente, e converge per il Nodo~5.
-- **Finiti punti di picco:** esiste $N \in \mathbb{N}$ tale che nessun indice $n \ge N$ è un picco. Quindi per ogni $n \ge N$ esiste $m > n$ con $a_n < a_m$. Costruiamo ricorsivamente $\varphi(0) = N$ e $\varphi(k + 1) > \varphi(k)$ tale che $a_{\varphi(k)} < a_{\varphi(k+1)}$. La sottosuccessione $(a_{\varphi(k)})$ è **crescente** e limitata superiormente, quindi converge per il Nodo~5.
+- **Infiniti punti di picco:** possiamo costruire ricorsivamente una successione strettamente crescente di indici $\varphi(0) < \varphi(1) < \dots$ tutti punti di picco. Poiché $\varphi(i) < \varphi(j)$ per $i < j$ e $\varphi(i)$ è un picco, risulta $a_{\varphi(j)} \le a_{\varphi(i)}$: la sottosuccessione $(a_{\varphi(k)})$ è **decrescente**.
+- **Finiti punti di picco:** esiste $N \in \mathbb{N}$ tale che nessun indice $n \ge N$ è un picco. Quindi per ogni $n \ge N$ esiste $m > n$ con $a_n < a_m$. Costruiamo ricorsivamente $\varphi(0) = N$ e $\varphi(k + 1) > \varphi(k)$ tale che $a_{\varphi(k)} < a_{\varphi(k+1)}$. La sottosuccessione $(a_{\varphi(k)})$ è **crescente**.
+
+**Dimostrazione di Bolzano–Weierstrass.** Applichiamo il lemma a $(a_n)$. Solo ora usiamo la limitatezza: se $|a_n|\le M$ per ogni $n$, allora $-M\le a_{\varphi(k)}\le M$ per ogni $k$. Per il Nodo~5 la sottosuccessione converge al proprio estremo superiore se è non decrescente, al proprio estremo inferiore se è non crescente.
 
 %% NODE N07
 %% TITLE Esistenza e limite del numero di Nepero $e$
@@ -152,7 +158,9 @@ Per Bolzano–Weierstrass esiste una sottosuccessione $x_{\varphi(k)} \to x_0 \i
 **Fermat (caso massimo locale).** Il rapporto incrementale $\frac{f(x) - f(x_0)}{x - x_0}$ tende a $f'(x_0)$ per $x \to x_0$:
 - per $x > x_0$ abbastanza vicino a $x_0$, $f(x) - f(x_0) \le 0$ e $x - x_0 > 0$, quindi il rapporto è $\le 0$; passando al limite destro si ha $f'(x_0) \le 0$;
 - per $x < x_0$ abbastanza vicino a $x_0$, $f(x) - f(x_0) \le 0$ e $x - x_0 < 0$, quindi il rapporto è $\ge 0$; passando al limite sinistro si ha $f'(x_0) \ge 0$.
-Pertanto $f'(x_0) = 0$. Il caso di minimo locale segue applicando il precedente a $-f$.
+Pertanto $f'(x_0) = 0$.
+
+**Fermat (caso minimo locale).** Se $f$ ha un minimo locale, $-f$ ha un massimo locale nello stesso punto. Quindi $0=(-f)'(x_0)=-f'(x_0)$.
 
 **Rolle.** Per il teorema di Weierstrass (Nodo~8), $f$ ammette minimo in $x_m \in [a, b]$ e massimo in $x_M \in [a, b]$.
 - Se $x_M \in (a, b)$, allora $x_M$ è punto di massimo locale interno e per Fermat $f'(x_M) = 0$.
@@ -181,15 +189,15 @@ Sia $f$ continua su $[a, b]$ e derivabile su $(a, b)$. Allora:
 3. $f' \le 0$ su $(a, b) \implies f$ decrescente su $[a, b]$;
 4. $f' = 0$ su $(a, b) \implies f$ costante su $[a, b]$.
 %% PROOF
-**1.** Siano $x, y \in [a, b]$ con $x \le y$. Se $x = y$ l'enunciato è banale. Se $x < y$, applicando il teorema di Lagrange (Nodo~10) a $f$ sull'intervallo $[x, y]$, esiste $c \in (x, y) \subseteq (a, b)$ tale che
+**1. Monotonia non decrescente.** Siano $x, y \in [a, b]$ con $x \le y$. Se $x = y$ l'enunciato è banale. Se $x < y$, applicando il teorema di Lagrange (Nodo~10) a $f$ sull'intervallo $[x, y]$, esiste $c \in (x, y) \subseteq (a, b)$ tale che
 $$\frac{f(y) - f(x)}{y - x} = f'(c) \ge 0.$$
 Essendo $y - x > 0$, segue $f(x) \le f(y)$.
 
-**2.** Identico al caso (1) con disuguaglianza stretta $f'(c) > 0$, che dà $f(x) < f(y)$.
+**2. Crescita stretta.** Identico al caso (1) con disuguaglianza stretta $f'(c) > 0$, che dà $f(x) < f(y)$.
 
-**3.** Si applica (1) alla funzione $-f$, la cui derivata è $-f' \ge 0$.
+**3. Monotonia non crescente.** Si applica (1) alla funzione $-f$, la cui derivata è $-f' \ge 0$.
 
-**4.** Se $f' = 0$ su $(a, b)$, valgono sia (1) sia (3): per ogni $x, y \in [a, b]$ con $x \le y$ si ha sia $f(x) \le f(y)$ sia $f(y) \le f(x)$, dunque $f(x) = f(y)$.
+**4. Costanza.** Se $f' = 0$ su $(a, b)$, valgono sia (1) sia (3): per ogni $x, y \in [a, b]$ con $x \le y$ si ha sia $f(x) \le f(y)$ sia $f(y) \le f(x)$, dunque $f(x) = f(y)$.
 
 %% NODE N12
 %% TITLE Teorema di Cauchy (valor medio generalizzato)
@@ -199,13 +207,14 @@ $$(f(b) - f(a))\, g'(c) = (g(b) - g(a))\, f'(c).$$
 Se inoltre $g'(x) \ne 0$ per ogni $x \in (a, b)$, allora $g(b) \ne g(a)$ ed esiste $c \in (a, b)$ con
 $$\frac{f(b) - f(a)}{g(b) - g(a)} = \frac{f'(c)}{g'(c)}.$$
 %% PROOF
-Definiamo la funzione ausiliaria
+**Forma senza divisioni.** Definiamo la funzione ausiliaria
 $$h(x) = (f(b) - f(a))\, g(x) - (g(b) - g(a))\, f(x).$$
 $h$ è continua su $[a, b]$, derivabile su $(a, b)$ e verifica
 $$h(a) = f(b)g(a) - g(b)f(a) = h(b).$$
 Per il teorema di Rolle (Nodo~9) esiste $c \in (a, b)$ con $h'(c) = 0$, ossia
 $$(f(b) - f(a))\, g'(c) - (g(b) - g(a))\, f'(c) = 0.$$
-Se poi $g' \ne 0$ su $(a, b)$, allora non può essere $g(b) = g(a)$, altrimenti per Rolle esisterebbe $c \in (a, b)$ con $g'(c) = 0$. Dividendo l'identità precedente per $(g(b) - g(a))\,g'(c) \ne 0$ si ottiene la forma frazionaria.
+
+**Forma frazionaria.** Se poi $g' \ne 0$ su $(a, b)$, allora non può essere $g(b) = g(a)$, altrimenti per Rolle esisterebbe $c \in (a, b)$ con $g'(c) = 0$. Dividendo l'identità precedente per $(g(b) - g(a))\,g'(c) \ne 0$ si ottiene la forma frazionaria.
 
 %% NODE N13
 %% TITLE Teorema di de l'Hôpital ($0/0$ e denominatore divergente)
@@ -242,9 +251,10 @@ $$f(b) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(b - a)^k + \frac{f^{(n+1)}(c)}{(n+
 $$\frac{f(x) - f(x_0)}{x - x_0} = f'(c).$$
 Poiché $|c - x_0| < |x - x_0| < \delta$, segue $\left|\frac{f(x) - f(x_0)}{x - x_0} - L\right| < \varepsilon$.
 
-**Taylor–Lagrange.** Supponiamo prima $a<b$. Indichiamo con $T_n(t) = \sum_{k=0}^{n} \frac{f^{(k)}(t)}{k!}(b - t)^k$ il polinomio di Taylor centrato in $t$ e valutato in $b$. Derivando termine a termine rispetto a $t$ si ottiene una somma telescopica: per $1\le k\le n$ il termine $-f^{(k)}(t)(b-t)^{k-1}/(k-1)!$ si cancella con quello ottenuto derivando il coefficiente di indice $k-1$. Resta
+**Lemma — Derivata rispetto al centro.** Indichiamo con $T_n(t) = \sum_{k=0}^{n} \frac{f^{(k)}(t)}{k!}(b - t)^k$ il polinomio di Taylor centrato in $t$ e valutato in $b$. Derivando termine a termine rispetto a $t$ si ottiene una somma telescopica: per $1\le k\le n$ il termine $-f^{(k)}(t)(b-t)^{k-1}/(k-1)!$ si cancella con quello ottenuto derivando il coefficiente di indice $k-1$. Resta
 $$T_n'(t) = \frac{f^{(n+1)}(t)}{n!}(b - t)^n.$$
-Poniamo $K = \frac{f(b) - T_n(a)}{(b - a)^{n+1}}$ e consideriamo
+
+**Taylor–Lagrange.** Supponiamo prima $a<b$. Usiamo il lemma per costruire una funzione a cui applicare Rolle. Poniamo $K = \frac{f(b) - T_n(a)}{(b - a)^{n+1}}$ e consideriamo
 $$\Phi(t) = f(b) - T_n(t) - K(b - t)^{n+1}.$$
 Risulta $\Phi(a) = 0$ (per definizione di $K$) e $\Phi(b) = f(b) - f(b) - 0 = 0$. Applicando il teorema di Rolle (Nodo~9) a $\Phi$ su $[a, b]$, esiste $c \in (a, b)$ con $\Phi'(c) = 0$, ossia
 $$-\frac{f^{(n+1)}(c)}{n!}(b - c)^n + K(n + 1)(b - c)^n = 0.$$
@@ -255,9 +265,9 @@ Poiché $(b - c)^n \ne 0$, si ricava $K = \frac{f^{(n+1)}(c)}{(n+1)!}$, da cui l
 %% STATEMENT
 Se $f(x) \to L > 0$ allora definitivamente $f(x) > 0$ (e analogamente $L < 0 \implies f(x) < 0$ definitivamente). In forma esplicita per limiti forati: se $\lim_{x \to x_0} f(x) = L > 0$, esiste $\delta > 0$ tale che $0 < |x - x_0| < \delta \implies f(x) > 0$. Vale inoltre la forma inversa debole: se definitivamente $f(x) \ge 0$ e $f(x) \to L$, allora $L \ge 0$.
 %% PROOF
-L'intervallo aperto $(0, +\infty)$ è un intorno di $L$ quando $L > 0$; per definizione di limite, la controimmagine di $(0, +\infty)$ appartiene al filtro (ossia contiene un intorno forato $(x_0 - \delta, x_0 + \delta) \setminus \{x_0\}$ nel caso di $x \to x_0$). Lo stesso vale per $(-\infty, 0)$ se $L < 0$.
+**Permanenza del segno.** L'intervallo aperto $(0, +\infty)$ è un intorno di $L$ quando $L > 0$; per definizione di limite, la controimmagine di $(0, +\infty)$ appartiene al filtro (ossia contiene un intorno forato $(x_0 - \delta, x_0 + \delta) \setminus \{x_0\}$ nel caso di $x \to x_0$). Lo stesso vale per $(-\infty, 0)$ se $L < 0$.
 
-Per la forma inversa debole: se per assurdo fosse $L < 0$, per la permanenza del segno negativa si avrebbe definitivamente $f(x) < 0$, contraddicendo $f(x) \ge 0$ definitivamente.
+**Forma inversa debole.** Se per assurdo fosse $L < 0$, per la permanenza del segno negativa si avrebbe definitivamente $f(x) < 0$, contraddicendo $f(x) \ge 0$ definitivamente.
 
 %% NODE N16
 %% TITLE $f'(x_0) > 0 \Rightarrow$ crescente in $x_0$
@@ -285,11 +295,15 @@ Inoltre, se $f'(x_0) = \dots = f^{(n-1)}(x_0) = 0$ e $f^{(n)}(x_0) \ne 0$:
 - $n$ pari e $f^{(n)}(x_0) > 0$ (resp. $< 0$): $x_0$ è **minimo** (resp. **massimo**) locale stretto;
 - $n$ dispari e $f^{(n)}(x_0) > 0$ (resp. $< 0$): $f(x)-f(x_0)$ ha lo stesso segno di $x-x_0$ (resp. quello opposto) per $x$ vicino a $x_0$ e diverso da esso.
 %% PROOF
+**Lemma 1 — Derivata del polinomio di Taylor.** Indichiamo con $T_m(f,x_0)$ il polinomio nell'enunciato di ordine $m$. Per $m\ge1$ si ha $(T_m(f,x_0))'=T_{m-1}(f',x_0)$: il termine costante sparisce e per $k\ge1$ il fattore $k$ trasforma $1/k!$ in $1/(k-1)!$.
+
+**Lemma 2 — Stima degli incrementi.** Se $g$ è continua su $[u,v]$, derivabile all'interno e $|g'|<M$ nell'interno, allora $|g(v)-g(u)|\le M(v-u)$. Per $u=v$ è immediato. Altrimenti le funzioni $Mt\pm g(t)$ hanno derivata positiva: il lemma ponte del Nodo~16 dà $M u\pm g(u)\le M v\pm g(v)$. Le due disuguaglianze danno la stima.
+
 **Formula di Taylor–Peano (induzione su $n$).**
 - Per $n = 1$ l'enunciato si riduce a $\frac{f(x) - f(x_0)}{x - x_0} - f'(x_0) \to 0$, ossia la definizione stessa di derivata in $x_0$.
-- Per il passo induttivo $n + 1 \to n + 2$, consideriamo il resto $R(t) = f(t) - T_{n+2}(f, x_0)(t)$, che verifica $R(x_0) = 0$ e $R'(t) = f'(t) - T_{n+1}(f', x_0)(t)$. Per ipotesi induttiva applicata a $f'$, dato $\varepsilon > 0$ esiste $\delta > 0$ tale che per $0 < |t - x_0| < \delta$ vale
+- Per il passo induttivo $n + 1 \to n + 2$, consideriamo il resto $R(t) = f(t) - T_{n+2}(f, x_0)(t)$, che verifica $R(x_0) = 0$ e, per il Lemma 1, $R'(t) = f'(t) - T_{n+1}(f', x_0)(t)$. Per ipotesi induttiva applicata a $f'$, dato $\varepsilon > 0$ esiste $\delta > 0$ tale che per $0 < |t - x_0| < \delta$ vale
 $$|R'(t)| < \frac{\varepsilon}{2} |t - x_0|^{n+1}.$$
-Fissiamo $0<|x-x_0|<\delta$ entro l'intorno di derivabilità e poniamo $M=\frac{\varepsilon}{2}|x-x_0|^{n+1}$. Tra $u=\min(x,x_0)$ e $v=\max(x,x_0)$ le funzioni $Mt\pm R(t)$ sono continue e hanno derivata interna $M\pm R'(t)>0$. Il lemma ponte del Nodo~16 dà $|R(v)-R(u)|\le M(v-u)$. Poiché $R(x_0)=0$, segue $|R(x)| \le \frac{\varepsilon}{2}|x - x_0|^{n+2} < \varepsilon |x - x_0|^{n+2}$.
+Fissiamo $0<|x-x_0|<\delta$ entro l'intorno di derivabilità e poniamo $M=\frac{\varepsilon}{2}|x-x_0|^{n+1}$. Tra $u=\min(x,x_0)$ e $v=\max(x,x_0)$ vale $|R'(t)|<M$. Applicando il Lemma 2 a $R$ si ottiene $|R(v)-R(u)|\le M(v-u)$. Poiché $R(x_0)=0$, segue $|R(x)| \le \frac{\varepsilon}{2}|x - x_0|^{n+2} < \varepsilon |x - x_0|^{n+2}$.
 
 **Test pari/dispari.** Quando $f'(x_0) = \dots = f^{(n-1)}(x_0) = 0$, la formula di Taylor–Peano implica
 $$\lim_{x \to x_0} \frac{f(x) - f(x_0)}{(x - x_0)^n} = \frac{f^{(n)}(x_0)}{n!}.$$
@@ -330,13 +344,15 @@ Pertanto $f(c) = 0$.
 Se $f$ è continua su $[a, b]$ ($a < b$), allora esiste $c \in [a, b]$ tale che
 $$\int_a^b f(x)\, dx = f(c)\,(b - a).$$
 %% PROOF
-Per il teorema di Weierstrass (Nodo~8), esistono $x_m, x_M \in [a, b]$ tali che $f(x_m) \le f(x) \le f(x_M)$ per ogni $x \in [a, b]$. Per monotonia dell'integrale,
+**Media integrale.** Per il teorema di Weierstrass (Nodo~8), esistono $x_m, x_M \in [a, b]$ tali che $f(x_m) \le f(x) \le f(x_M)$ per ogni $x \in [a, b]$. Per monotonia dell'integrale,
 $$f(x_m)\,(b - a) = \int_a^b f(x_m)\, dx \le \int_a^b f(x)\, dx \le \int_a^b f(x_M)\, dx = f(x_M)\,(b - a).$$
 Dividendo per $b - a > 0$, la media $\mu = \frac{1}{b - a}\int_a^b f(x)\, dx$ soddisfa
 $$f(x_m) \le \mu \le f(x_M).$$
 Applicando il teorema dei valori intermedi (Nodo~19) a $f$ sull'intervallo di estremi $x_m$ e $x_M$ (che è contenuto in $[a, b]$), esiste $c \in [a, b]$ tale che $f(c) = \mu$, ossia $\int_a^b f(x)\, dx = f(c)\,(b - a)$.
 
-Per il TFC si usa anche la forma simmetrica valida per ogni $x \ne x_0$ in $[a, b]$: esiste $c$ tra $x_0$ e $x$ con $\frac{1}{x - x_0}\int_{x_0}^x f(t)\, dt = f(c)$. Inoltre, combinando Weierstrass (Nodo~8) e valori intermedi (Nodo~19), si ottiene $f([a, b]) = [f(x_m), f(x_M)]$.
+**Forma simmetrica.** Per il TFC si usa anche la forma simmetrica valida per ogni $x \ne x_0$ in $[a, b]$: esiste $c$ tra $x_0$ e $x$ con $\frac{1}{x - x_0}\int_{x_0}^x f(t)\, dt = f(c)$. Per $x>x_0$ è il risultato appena provato; per $x<x_0$ si scambiano gli estremi: integrale e denominatore cambiano entrambi segno.
+
+**Immagine del segmento.** Per ogni valore tra minimo e massimo si ripete l'argomento dei valori intermedi usato per $\mu$. L'inclusione opposta segue dalle definizioni di minimo e massimo. Dunque $f([a, b]) = [f(x_m), f(x_M)]$.
 
 %% NODE N21
 %% TITLE Teorema Fondamentale del Calcolo (TFC: $F' = f$)
@@ -344,11 +360,11 @@ Per il TFC si usa anche la forma simmetrica valida per ogni $x \ne x_0$ in $[a, 
 Se $f$ è continua su $[a, b]$, la funzione integrale $F(x) = \int_a^x f(t)\, dt$ è continua su $[a, b]$ e derivabile in ogni punto interno $x_0 \in (a, b)$ con
 $$F'(x_0) = f(x_0).$$
 %% PROOF
-Per Weierstrass (Nodo~8) esiste $M\ge0$ con $|f|\le M$ su $[a,b]$. Per ogni $u,v\in[a,b]$, additività e stima dell'integrale danno
+**Continuità sul segmento.** Per Weierstrass (Nodo~8) esiste $M\ge0$ con $|f|\le M$ su $[a,b]$. Per ogni $u,v\in[a,b]$, additività e stima dell'integrale danno
 $$|F(v)-F(u)|=\left|\int_u^v f(t)\,dt\right|\le M|v-u|.$$
 Quindi $F$ è continua anche agli estremi.
 
-Fissato $x_0 \in (a, b)$, per ogni $x \in [a, b]$ con $x \ne x_0$, l'additività dell'integrale dà
+**Derivata nei punti interni.** Fissato $x_0 \in (a, b)$, per ogni $x \in [a, b]$ con $x \ne x_0$, l'additività dell'integrale dà
 $$\frac{F(x) - F(x_0)}{x - x_0} = \frac{1}{x - x_0} \int_{x_0}^x f(t)\, dt.$$
 Per il teorema della media integrale in forma simmetrica (Nodo~20), esiste $c_x$ compreso tra $x_0$ e $x$ tale che
 $$\frac{F(x) - F(x_0)}{x - x_0} = f(c_x).$$
@@ -396,6 +412,8 @@ Su ciascun $I_k$, per il teorema di Weierstrass (Nodo~8), $f$ raggiunge il massi
 $$\sup_{I_k} f - \inf_{I_k} f = f(x_1^{(k)}) - f(x_2^{(k)}) \le \frac{\varepsilon}{2(b - a)}.$$
 Sommando su $k = 0, \dots, n - 1$:
 $$S(f, n) - s(f, n) \le n \cdot \frac{\varepsilon}{2(b - a)} \cdot \frac{b - a}{n} = \frac{\varepsilon}{2} < \varepsilon.$$
+
+**Risultato distinto in Lean.** La stima appena provata riguarda le somme di Darboux. Per gli integrali usati negli altri nodi, \texttt{continua\_intervalIntegrable} usa direttamente il risultato di Mathlib sull'integrabilità di una funzione continua su un segmento, senza dedurlo dalle somme.
 
 %% NODE N25
 %% TITLE EDO a variabili separabili
@@ -452,17 +470,19 @@ Siano $p,q$ continue su $[a,b]$ e $y_1,y_2\in C^2([a,b])$ soluzioni su un interv
 2. se $W(x_0) \ne 0$, allora $y_1, y_2$ sono linearmente indipendenti;
 3. se $W(x_0) \ne 0$, ogni soluzione $y$ si scrive in modo unico come $y = c_1 y_1 + c_2 y_2$ su $[a, b]$.
 %% PROOF
-**1.** Derivando $W = y_1 y_2' - y_1' y_2$ e sostituendo $y_i'' = -p y_i' - q y_i$:
+**1. Identità di Abel e non annullamento.** Derivando $W = y_1 y_2' - y_1' y_2$ e sostituendo $y_i'' = -p y_i' - q y_i$:
 $$W' = y_1 y_2'' - y_1'' y_2 = y_1(-p y_2' - q y_2) - (-p y_1' - q y_1)y_2 = -p\, W.$$
 Posto $P(x)=\int_a^x p(t)\,dt$, per il TFC $P'=p$ nell'interno, quindi $\bigl(W e^P\bigr)' = (W' + p W)e^P = 0$. Per \texttt{costante\_di\_deriv\_zero} (Nodo~11), $W(x)e^{P(x)} = W(x_0)e^{P(x_0)}$, quindi $W(x_0) \ne 0 \implies W(x) \ne 0$.
 
-**2.** Supponiamo $c_1y_1+c_2y_2=0$ identicamente su $[a,b]$. Derivando nell'interno e passando agli estremi per continuità, anche $c_1y_1'+c_2y_2'=0$ su tutto il chiuso. In particolare, per $x_0\in[a,b]$, valgono $c_1 y_1(x_0) + c_2 y_2(x_0) = 0$ e $c_1 y_1'(x_0) + c_2 y_2'(x_0) = 0$. Eliminando una variabile si ottiene $c_1 W(x_0) = c_2 W(x_0) = 0$, quindi $c_1 = c_2 = 0$.
+**2. Indipendenza lineare.** Supponiamo $c_1y_1+c_2y_2=0$ identicamente su $[a,b]$. Derivando nell'interno e passando agli estremi per continuità, anche $c_1y_1'+c_2y_2'=0$ su tutto il chiuso. In particolare, per $x_0\in[a,b]$, valgono $c_1 y_1(x_0) + c_2 y_2(x_0) = 0$ e $c_1 y_1'(x_0) + c_2 y_2'(x_0) = 0$. Eliminando una variabile si ottiene $c_1 W(x_0) = c_2 W(x_0) = 0$, quindi $c_1 = c_2 = 0$.
 
-**Unicità di Cauchy omogenea (energia).** Se $z$ risolve l'omogenea con $z(x_0) = z'(x_0) = 0$ e $|p| \le P$, $|q| \le Q$ su $[a, b]$, definiamo $E(x) = z(x)^2 + (z'(x))^2$. Posto $K = 1 + Q + 2P$, usando $2|zz'| \le z^2 + (z')^2$ si ricava
+**Lemma di linearità.** Se $y,y_1,y_2$ risolvono l'omogenea, anche $z=y-c_1y_1-c_2y_2$ la risolve: derivando termine a termine, $z''+pz'+qz$ è la stessa combinazione di tre espressioni nulle.
+
+**Lemma di unicità per dati nulli (energia).** Se $z$ risolve l'omogenea con $z(x_0) = z'(x_0) = 0$ e $|p| \le P$, $|q| \le Q$ su $[a, b]$, definiamo $E(x) = z(x)^2 + (z'(x))^2$. Posto $K = 1 + Q + 2P$, usando $2|zz'| \le z^2 + (z')^2$ si ricava
 $$|E'(x)| = |2 z z' - 2 p (z')^2 - 2 q z z'| \le K E(x).$$
 Per $x \ge x_0$, la funzione $g(t) = E(t)e^{-K(t-x_0)}$ ha $g' \le 0$; per \texttt{decrescente\_di\_deriv\_nonpos} (Nodo~11), $g(x) \le g(x_0) = 0$, quindi $E(x) = 0$ e $z(x) = z'(x) = 0$ (per $x \le x_0$ si usa $E(t)e^{K(t-x_0)}$ e \texttt{crescente\_di\_deriv\_nonneg}).
 
-**3.** Data una soluzione $y$, scegliamo $(c_1, c_2)$ tramite la formula di Cramer in $x_0$ (con denominatore $W(x_0) \ne 0$). Allora $z = y - c_1 y_1 - c_2 y_2$ risolve l'omogenea con $z(x_0) = z'(x_0) = 0$, quindi $z \equiv 0$ su $[a, b]$ per l'unicità appena provata. L'unicità della coppia $(c_1, c_2)$ discende da (2).
+**3. Rappresentazione nella base.** Data una soluzione $y$, scegliamo $(c_1, c_2)$ tramite la formula di Cramer in $x_0$ (con denominatore $W(x_0) \ne 0$). Per il lemma di linearità $z = y - c_1 y_1 - c_2 y_2$ risolve l'omogenea con $z(x_0) = z'(x_0) = 0$, quindi $z \equiv 0$ su $[a, b]$ per il lemma di unicità per dati nulli. L'unicità della coppia $(c_1, c_2)$ discende da (2).
 
 %% NODE N29
 %% TITLE Soluzioni forzate $y_p = x^\mu q(x) e^{\gamma x}$
@@ -475,7 +495,10 @@ risolve l'equazione su tutto $\mathbb{R}$. Inoltre, se $y_1, y_2$ formano una ba
 
 **Esistenza della soluzione particolare.** Sostituendo $y(x) = u(x) e^{\gamma x}$ nell'equazione e dividendo per $e^{\gamma x}$, si ottiene l'operatore differenziale polinomiale coniugato
 $$L_\gamma(u) = a u'' + \beta u' + \alpha u, \qquad \alpha = a\gamma^2 + b\gamma + c,\quad \beta = 2a\gamma + b.$$
-Se $P=0$ prendiamo $q=0$ (con $\deg 0=-\infty$). Per $P=\sum_{d=0}^D p_d X^d\ne0$, combinando le soluzioni monomiali $q_d$ si ottiene $q=\sum_{d=0}^D p_d q_d$ di grado al più $D$. La stessa linearità si usa nei passi induttivi sotto: se $R=\sum_{j<d}r_jX^j$, prendiamo $q_R=\sum_{j<d}r_jq_j$, di grado minore di $d$; per $d=0$ la somma vuota dà $q_R=0$. Basta dunque mostrare che per ogni monomio $X^d$ esiste un polinomio $q$ con $\deg q \le d$ tale che $L_\gamma(X^\mu q) = X^d$:
+
+**Dai monomi ai polinomi.** Se $P=0$ prendiamo $q=0$ (con $\deg 0=-\infty$). Per $P=\sum_{d=0}^D p_d X^d\ne0$, combinando le soluzioni monomiali $q_d$ si ottiene $q=\sum_{d=0}^D p_d q_d$ di grado al più $D$. La stessa linearità si usa nei passi induttivi sotto: se $R=\sum_{j<d}r_jX^j$, prendiamo $q_R=\sum_{j<d}r_jq_j$, di grado minore di $d$; per $d=0$ la somma vuota dà $q_R=0$.
+
+**Costruzione per un monomio.** Basta dunque mostrare che per ogni monomio $X^d$ esiste un polinomio $q$ con $\deg q \le d$ tale che $L_\gamma(X^\mu q) = X^d$:
 - **$\mu = 0$ ($\alpha \ne 0$):** si procede per induzione forte su $d$. Il resto $R = X^d - \alpha^{-1} L_\gamma(X^d)$ ha grado $< d$ (i termini di grado $\ge d$ si elidono), quindi per ipotesi induttiva $R = L_\gamma(q_R)$ e basta porre $q = \alpha^{-1} X^d + q_R$.
 - **$\mu = 1$ ($\alpha = 0, \beta \ne 0$):** induzione forte su $d$. Posto $\ell = \beta(d + 1) \ne 0$, il resto $R = X^d - \ell^{-1} L_\gamma(X^{d+1})$ ha grado $< d$; scrivendo $R = L_\gamma(X q_R)$ si pone $q = \ell^{-1} X^d + q_R$.
 - **$\mu = 2$ ($\alpha = 0, \beta = 0$):** allora $L_\gamma(u) = a u''$, quindi $L_\gamma\bigl(\frac{X^{d+2}}{a(d+2)(d+1)}\bigr) = X^d$ direttamente.
@@ -491,13 +514,23 @@ Se $P=0$ prendiamo $q=0$ (con $\deg 0=-\infty$). Per $P=\sum_{d=0}^D p_d X^d\ne0
 %% PROOF
 **Lipschitz da derivata parziale limitata.** Per ogni $u < v$ in $[y_1, y_2]$, il teorema di Lagrange (Nodo~10) fornisce $c \in (u, v)$ con $|f(t, u) - f(t, v)| = |\partial_y f(t, c)|\,|u - v| \le H|u - v|$.
 
-**Lemma di Grönwall e unicità.** Poniamo $G(t) = C + L \int_{t_0}^t \varphi(s)\, ds$ e $H(t) = G(t) e^{-L(t - t_0)}$. Per il TFC (Nodo~21), $H'(t) = L(\varphi(t) - G(t)) e^{-L(t - t_0)} \le 0$; per \texttt{decrescente\_di\_deriv\_nonpos} (Nodo~11), $H(t) \le C$ e quindi $\varphi(t) \le C e^{L(t - t_0)}$. Date due soluzioni $y_1, y_2$ con $y_1(t_0) = y_2(t_0)$, per Torricelli–Barrow (Nodo~22) per $t\ge t_0$ la funzione $\varphi(t) = |y_1(t) - y_2(t)|$ verifica $\varphi(t) \le L \int_{t_0}^t \varphi(s)\, ds$, da cui $\varphi \equiv 0$ (e per $t \le t_0$ per riflessione temporale).
+**Lemma di Grönwall.** Poniamo $G(t) = C + L \int_{t_0}^t \varphi(s)\, ds$ e $H(t) = G(t) e^{-L(t - t_0)}$. Per il TFC (Nodo~21), $H'(t) = L(\varphi(t) - G(t)) e^{-L(t - t_0)} \le 0$; per \texttt{decrescente\_di\_deriv\_nonpos} (Nodo~11), $H(t) \le C$ e quindi $\varphi(t) \le C e^{L(t - t_0)}$.
 
-**Esistenza locale (iterazioni di Picard).** Scegliamo $\delta = \min\bigl(a, \frac{b}{M+1}, \frac{1}{2(L+1)}\bigr) > 0$, così $M\delta \le b$ e $q = L\delta < 1$. Definiamo ricorsivamente su $I = [t_0 - \delta, t_0 + \delta]$:
+**Unicità delle soluzioni.** Date due soluzioni $y_1, y_2$ con $y_1(t_0) = y_2(t_0)$, per Torricelli–Barrow (Nodo~22) per $t\ge t_0$ la funzione $\varphi(t) = |y_1(t) - y_2(t)|$ verifica $\varphi(t) \le L \int_{t_0}^t \varphi(s)\, ds$, da cui $\varphi \equiv 0$ (e per $t \le t_0$ per riflessione temporale).
+
+**Due strumenti per le iterazioni.** Per $g$ continua su $I=[u,v]$ e $t_0,t\in I$, la primitiva centrata $G(t)=\int_{t_0}^t g$ è continua e ha derivata $g$ nell'interno: basta sottrarre alla primitiva del Nodo~21 il suo valore in $t_0$. Se $|g|\le B$, integrando il modulo tra gli estremi ordinati si ha $|G(t)|\le B|t-t_0|$ anche per $t<t_0$.
+
+Se $|s_{k+1}-s_k|\le Cq^k$ con $C\ge0$ e $0\le q<1$, per $n>m$ la somma telescopica dà
+$$|s_n-s_m|\le\sum_{k=m}^{n-1}|s_{k+1}-s_k|\le Cq^m\frac{1-q^{n-m}}{1-q}\le\frac{Cq^m}{1-q}.$$
+
+**Esistenza locale — Costruzione delle iterate.** Scegliamo $\delta = \min\bigl(a, \frac{b}{M+1}, \frac{1}{2(L+1)}\bigr) > 0$, così $M\delta \le b$ e $q = L\delta < 1$. Definiamo ricorsivamente su $I = [t_0 - \delta, t_0 + \delta]$:
 $$y_0(t) = y_0, \qquad y_{k+1}(t) = y_0 + \int_{t_0}^t f(s, y_k(s))\, ds.$$
 L'iterata iniziale è costante. Se $y_k$ è continua e resta nella fascia prescritta, l'integranda è continua e limitata in modulo da $M$, quindi $y_{k+1}$ è continua e $|y_{k+1}(t)-y_0|\le M|t-t_0|\le b$. In particolare $D_0\le M\delta$, dove $D_k=\sup_{t\in I}|y_{k+1}(t)-y_k(t)|$. Sottraendo due iterazioni e usando la stima di Lipschitz si ha $D_{k+1}\le L\delta D_k=qD_k$, dunque
 $$|y_{k+1}(t) - y_k(t)| \le (M\delta)\, q^k.$$
-Per $n>m$, sommando le stime geometriche, $|y_n(t) - y_m(t)| \le \frac{M\delta}{1 - q} q^m \to 0$ (Nodo~4). Per il criterio di Cauchy (Nodo~31) esiste $y(t) = \lim_k y_k(t)$, e la convergenza è uniforme su $I$: dunque $y$ è continua, resta in $[y_0 - b, y_0 + b]$ per chiusura della fascia. Poiché $\sup_{s\in I}|f(s,y_k(s))-f(s,y(s))|\le L\sup_{s\in I}|y_k(s)-y(s)|\to0$, l'errore sugli integrali è al più $\delta$ volte il primo estremo superiore. Passando al limite otteniamo $y(t) = y_0 + \int_{t_0}^t f(s, y(s))\, ds$. Per il TFC (Nodo~21), $y'(t) = f(t, y(t))$ su $(t_0 - \delta, t_0 + \delta)$; restringendo a $[t_0 - \delta/2, t_0 + \delta/2]$ l'unicità di Grönwall conclude il teorema.
+
+**Convergenza uniforme.** Applichiamo la stima telescopica con $s_k=y_k(t)$ e $C=M\delta$. Per $n>m$, $|y_n(t) - y_m(t)| \le \frac{M\delta}{1 - q} q^m \to 0$ (Nodo~4). Per il criterio di Cauchy (Nodo~31) esiste $y(t) = \lim_k y_k(t)$, e la convergenza è uniforme su $I$: dunque $y$ è continua, resta in $[y_0 - b, y_0 + b]$ per chiusura della fascia.
+
+**Passaggio al limite e conclusione.** Poiché $\sup_{s\in I}|f(s,y_k(s))-f(s,y(s))|\le L\sup_{s\in I}|y_k(s)-y(s)|\to0$, l'errore sugli integrali è al più $\delta$ volte il primo estremo superiore. Passando al limite otteniamo $y(t) = y_0 + \int_{t_0}^t f(s, y(s))\, ds$. Per il TFC (Nodo~21), $y'(t) = f(t, y(t))$ su $(t_0 - \delta, t_0 + \delta)$; restringendo a $[t_0 - \delta/2, t_0 + \delta/2]$ l'unicità di Grönwall conclude il teorema.
 
 %% NODE N31
 %% TITLE Criterio di Cauchy per le successioni reali
@@ -505,14 +538,24 @@ Per $n>m$, sommando le stime geometriche, $|y_n(t) - y_m(t)| \le \frac{M\delta}{
 Una successione reale $(a_n)$ converge a un limite finito $L \in \mathbb{R}$ se e solo se è di Cauchy:
 $$\forall \varepsilon > 0,\ \exists N \in \mathbb{N},\ \forall m, n \ge N,\quad |a_m - a_n| < \varepsilon.$$
 %% PROOF
-**Convergente $\Rightarrow$ di Cauchy.** Se $a_n \to L$, dato $\varepsilon > 0$ esiste $N$ tale che $|a_n - L| < \varepsilon/2$ per ogni $n \ge N$. Per $m, n \ge N$, per disuguaglianza triangolare $|a_m - a_n| \le |a_m - L| + |a_n - L| < \varepsilon$.
+**Idea.** La condizione di Cauchy confronta due termini della coda, ma non indica il limite. Il primo lemma permette di trovarne un candidato con Bolzano–Weierstrass; il secondo mostra che quel candidato funziona per tutta la successione.
 
-**Di Cauchy $\Rightarrow$ limitata.** Scegliendo $\varepsilon = 1$ esiste $N$ tale che $|a_n - a_N| < 1$ per $n \ge N$; dunque $|a_n| \le \max\{\max_{k \le N} |a_k|,\ |a_N| + 1\}$ per ogni $n \in \mathbb{N}$.
+**Lemma 1 — Limitatezza.** Ogni successione reale di Cauchy è limitata.
 
-**Lemma 2 (trasferimento del limite).** Sia $(a_n)$ di Cauchy e sia $(a_{\varphi(k)})$ una sua sottosuccessione convergente a $L$, con $\varphi$ strettamente crescente. Fissato $\varepsilon>0$, scegliamo $N_1$ tale che $|a_m-a_n|<\varepsilon/2$ per $m,n\ge N_1$ e $K$ tale che $|a_{\varphi(k)}-L|<\varepsilon/2$ per $k\ge K$. Per $k_0=\max(N_1,K)$ vale $\varphi(k_0)\ge k_0\ge N_1$ (ogni funzione strettamente crescente $\mathbb N\to\mathbb N$ soddisfa $\varphi(k)\ge k$). Pertanto, per ogni $n\ge N_1$,
+**Dimostrazione del Lemma 1.** Scegliendo $\varepsilon = 1$ esiste $N$ tale che $|a_n - a_N| < 1$ per $n \ge N$; dunque $|a_n| \le \max\{\max_{k \le N} |a_k|,\ |a_N| + 1\}$ per ogni $n \in \mathbb{N}$. Il massimo finito controlla i primi termini; per la coda si usa $|a_n|\le |a_N|+|a_n-a_N|$.
+
+**Lemma 2 — Trasferimento del limite.** Se una successione di Cauchy ha una sottosuccessione convergente a $L$, allora converge essa stessa a $L$.
+
+**Dimostrazione del Lemma 2.** Sia $(a_n)$ di Cauchy e sia $(a_{\varphi(k)})$ una sua sottosuccessione convergente a $L$, con $\varphi$ strettamente crescente. Fissato $\varepsilon>0$, scegliamo $N_1$ tale che $|a_m-a_n|<\varepsilon/2$ per $m,n\ge N_1$ e $K$ tale che $|a_{\varphi(k)}-L|<\varepsilon/2$ per $k\ge K$. Per $k_0=\max(N_1,K)$ vale $\varphi(k_0)\ge k_0\ge N_1$ (ogni funzione strettamente crescente $\mathbb N\to\mathbb N$ soddisfa $\varphi(k)\ge k$). Pertanto, per ogni $n\ge N_1$,
 $$|a_n-L|\le |a_n-a_{\varphi(k_0)}|+|a_{\varphi(k_0)}-L|<\varepsilon/2+\varepsilon/2=\varepsilon.$$
 
+**Dimostrazione del criterio.**
+
+**Convergente $\Rightarrow$ di Cauchy.** Se $a_n \to L$, dato $\varepsilon > 0$ esiste $N$ tale che $|a_n - L| < \varepsilon/2$ per ogni $n \ge N$. Per $m, n \ge N$, per disuguaglianza triangolare $|a_m - a_n| \le |a_m - L| + |a_n - L| < \varepsilon$.
+
 **Di Cauchy $\Rightarrow$ convergente.** Per il Lemma 1 la successione è limitata; per Bolzano–Weierstrass (Nodo~6) ammette una sottosuccessione convergente a un $L\in\mathbb R$. Applicando il Lemma 2, l'intera successione converge a $L$.
+
+**Corrispondenza con Lean.** Il Lemma 1 è \texttt{cauchy\_limitata}; il Lemma 2 è \texttt{cauchy\_di\_sottosuccessione\_convergente}. L’implicazione diretta è \texttt{convergente\_imp\_cauchy}; quella inversa è \texttt{criterio\_cauchy\_converge}. Le riunisce \texttt{criterio\_cauchy}.
 
 %% NODE N32
 %% TITLE Continuità e derivata della funzione inversa
@@ -533,12 +576,16 @@ $$\frac{g(y) - g(y_0)}{y - y_0} = \left(\frac{f(g(y)) - f(x_0)}{g(y) - x_0}\righ
 %% NODE N33
 %% TITLE Funzione monotona $\Rightarrow$ integrabile (Darboux)
 %% STATEMENT
-Ogni funzione monotona (crescente o decrescente) $f$ su un intervallo chiuso e limitato $[a, b]$ ($a \le b$) è integrabile secondo Darboux (e secondo Riemann/\texttt{IntervalIntegrable}).
+Ogni funzione monotona (crescente o decrescente) $f$ su un intervallo chiuso e limitato $[a, b]$ ($a \le b$) è integrabile secondo Darboux.
 %% PROOF
-Supponiamo $f$ monotona crescente su $[a, b]$ (il caso $a = b$ è banale; il caso decrescente segue passando a $-f$). Fissato $\varepsilon > 0$, per la proprietà di Archimede (Nodo~2) scegliamo $n \in \mathbb{N}$ positivo tale che
+**Caso non decrescente.** Supponiamo $f$ monotona crescente su $[a, b]$ (il caso $a = b$ è banale). Fissato $\varepsilon > 0$, per la proprietà di Archimede (Nodo~2) scegliamo $n \in \mathbb{N}$ positivo tale che
 $$\frac{(f(b) - f(a))(b - a)}{n} < \varepsilon.$$
 Sulla partizione uniforme di $[a, b]$ in $n$ sottointervalli $I_k = [x_k, x_{k+1}]$ (Nodo~24), la monotonia garantisce che $\sup_{I_k} f = f(x_{k+1})$ e $\inf_{I_k} f = f(x_k)$. La differenza tra somma superiore e somma inferiore di Darboux è quindi una somma telescopica:
 $$S(f, n) - s(f, n) = \frac{b - a}{n} \sum_{k=0}^{n-1} \bigl(f(x_{k+1}) - f(x_k)\bigr) = \frac{(f(b) - f(a))(b - a)}{n} < \varepsilon.$$
+
+**Caso non crescente.** Applichiamo il caso precedente a $-f$. Su ogni sottointervallo $I_k$ si ha $\sup(-f)=-\inf f$ e $\inf(-f)=-\sup f$. L'oscillazione non cambia, dunque $S(f,n)-s(f,n)=S(-f,n)-s(-f,n)<\varepsilon$ per lo stesso $n$.
+
+**Risultato distinto in Lean.** Per il caso non decrescente, \texttt{monotona\_intervalIntegrable} ottiene anche \texttt{IntervalIntegrable} direttamente da Mathlib. Si tratta dell'integrabilità rispetto alla misura di volume, non della definizione tramite somme di Darboux.
 
 %% NODE N34
 %% TITLE Integrali impropri: Cauchy, confronto, assoluta $\Rightarrow$ semplice e campioni
@@ -572,7 +619,9 @@ $$y'(x) + a(x)y(x) = b(x), \qquad y(x_0) = y_0$$
 ammette un'unica soluzione continua su $[t_1,t_2]$ e derivabile nell'interno, dove si richiede l'equazione. Se $t_1=t_2$ basta il dato iniziale. La soluzione è data esplicitamente dalla formula del fattore integrante:
 $$y(x) = e^{-A(x)} \left(y_0 + \int_{x_0}^x b(t)\, e^{A(t)}\, dt\right).$$
 %% PROOF
-**Esistenza.** Per ogni integranda continua $h$ si ha $\int_{x_0}^x h=\int_{t_1}^x h-\int_{t_1}^{x_0}h$, anche per $x<x_0$. Per il TFC (Nodo~21), $A(x) = \int_{x_0}^x a(t)\, dt$ e $B(x) = \int_{x_0}^x b(t)e^{A(t)}\, dt$ sono continue su $[t_1, t_2]$ e derivabili su $(t_1, t_2)$ con $A' = a$ e $B' = b e^A$. Derivando $y(x) = e^{-A(x)}(y_0 + B(x))$:
+**Lemma della primitiva centrata.** Per ogni integranda continua $h$ si ha $\int_{x_0}^x h=\int_{t_1}^x h-\int_{t_1}^{x_0}h$, anche per $x<x_0$. Per il TFC (Nodo~21) il primo termine è continuo e ha derivata $h$ nell'interno; il secondo è costante.
+
+**Esistenza.** Applicando il lemma prima ad $a$ e poi a $b e^A$, otteniamo che $A(x) = \int_{x_0}^x a(t)\, dt$ e $B(x) = \int_{x_0}^x b(t)e^{A(t)}\, dt$ sono continue su $[t_1, t_2]$ e derivabili su $(t_1, t_2)$ con $A' = a$ e $B' = b e^A$. Derivando $y(x) = e^{-A(x)}(y_0 + B(x))$:
 $$y'(x) = -a(x)e^{-A(x)}(y_0 + B(x)) + e^{-A(x)} b(x) e^{A(x)} = -a(x)y(x) + b(x),$$
 e $y(x_0) = e^0 (y_0 + 0) = y_0$.
 
