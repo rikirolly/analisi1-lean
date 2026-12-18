@@ -8,7 +8,7 @@ import Analisi1.Sez4.N22_TorricelliBarrow
 Dipende da: `N11_MonotoniaDerivata` (`decrescente_di_deriv_nonpos`),
 `N21_TFC` (`continua_funzione_integrale`, `teorema_fondamentale_calcolo`) e
 `N22_TorricelliBarrow` (`teorema_torricelli_barrow`).
-- `lemma_gronwall`: versione integrale del lemma di Grönwall.
+- `lemma_gronwall`: versione integrale del lemma di Grönwall (senza ipotesi ridondante `φ ≥ 0`).
 - `picard_unicita_avanti`: unicità su `[t₀, t₁]`.
 - `picard_unicita`: unicità bilatera su `[a, b]` per `t₀ ∈ [a, b]`.
 -/
@@ -18,19 +18,15 @@ open Set MeasureTheory intervalIntegral
 namespace Analisi1
 
 /-- Lemma di Grönwall (forma integrale):
-se `φ` è continua e non negativa su `[t₀, t₁]`, `L ≥ 0`, e
+se `φ` è continua su `[t₀, t₁]`, `L ≥ 0`, e
 `φ t ≤ C + L * ∫ s in t₀..t, φ s` per ogni `t ∈ [t₀, t₁]`, allora
 `φ t ≤ C * exp (L * (t - t₀))`. -/
 theorem lemma_gronwall {φ : ℝ → ℝ} {t₀ t₁ C L : ℝ} (ht : t₀ ≤ t₁) (hL : 0 ≤ L)
     (hcont : ContinuousOn φ (Icc t₀ t₁))
-    (hnonneg : ∀ t ∈ Icc t₀ t₁, 0 ≤ φ t)
     (hgron : ∀ t ∈ Icc t₀ t₁, φ t ≤ C + L * ∫ s in t₀..t, φ s) :
     ∀ t ∈ Icc t₀ t₁, φ t ≤ C * Real.exp (L * (t - t₀)) := by
   let G : ℝ → ℝ := fun t => C + L * ∫ s in t₀..t, φ s
   let H : ℝ → ℝ := fun t => G t * Real.exp (-L * (t - t₀))
-  have hint : ∀ t ∈ Icc t₀ t₁, IntervalIntegrable φ volume t₀ t := fun t ht' => by
-    rw [intervalIntegrable_iff_integrableOn_Icc_of_le ht'.1]
-    exact (hcont.mono (Icc_subset_Icc_right ht'.2)).integrableOn_Icc
   have hG_cont : ContinuousOn G (Icc t₀ t₁) :=
     continuousOn_const.add (continuousOn_const.mul (continua_funzione_integrale ht hcont))
   have hH_cont : ContinuousOn H (Icc t₀ t₁) :=
@@ -74,14 +70,16 @@ theorem lemma_gronwall {φ : ℝ → ℝ} {t₀ t₁ C L : ℝ} (ht : t₀ ≤ t
 theorem picard_unicita_avanti {f : ℝ → ℝ → ℝ} {y₁ y₂ : ℝ → ℝ} {t₀ t₁ L : ℝ}
     (ht : t₀ ≤ t₁) (hL : 0 ≤ L)
     (hlip : ∀ t ∈ Icc t₀ t₁, ∀ u v : ℝ, |f t u - f t v| ≤ L * |u - v|)
-    (h1_cont : ContinuousOn y₁ (Icc t₀ t₁))
-    (h2_cont : ContinuousOn y₂ (Icc t₀ t₁))
     (h1_d : ∀ t ∈ Icc t₀ t₁, HasDerivAt y₁ (f t (y₁ t)) t)
     (h2_d : ∀ t ∈ Icc t₀ t₁, HasDerivAt y₂ (f t (y₂ t)) t)
     (hf1_cont : ContinuousOn (fun t => f t (y₁ t)) (Icc t₀ t₁))
     (hf2_cont : ContinuousOn (fun t => f t (y₂ t)) (Icc t₀ t₁))
     (hinit : y₁ t₀ = y₂ t₀) :
     ∀ t ∈ Icc t₀ t₁, y₁ t = y₂ t := by
+  have h1_cont : ContinuousOn y₁ (Icc t₀ t₁) :=
+    fun t ht' => (h1_d t ht').differentiableAt.continuousAt.continuousWithinAt
+  have h2_cont : ContinuousOn y₂ (Icc t₀ t₁) :=
+    fun t ht' => (h2_d t ht').differentiableAt.continuousAt.continuousWithinAt
   let φ : ℝ → ℝ := fun t => |y₁ t - y₂ t|
   have hφ_cont : ContinuousOn φ (Icc t₀ t₁) := (h1_cont.sub h2_cont).abs
   have hgron : ∀ t ∈ Icc t₀ t₁, φ t ≤ 0 + L * ∫ s in t₀..t, φ s := by
@@ -109,7 +107,7 @@ theorem picard_unicita_avanti {f : ℝ → ℝ → ℝ} {y₁ y₂ : ℝ → ℝ
             exact hlip s ⟨hs.1, le_trans hs.2 ht'.2⟩ (y₁ s) (y₂ s)
       _ = 0 + L * ∫ s in t₀..t, φ s := by
             rw [intervalIntegral.integral_const_mul, zero_add]
-  have hle := lemma_gronwall ht hL hφ_cont (fun t _ => abs_nonneg _) hgron
+  have hle := lemma_gronwall ht hL hφ_cont hgron
   intro t ht'
   have h0 : |y₁ t - y₂ t| ≤ 0 := by simpa [φ] using hle t ht'
   exact sub_eq_zero.mp (abs_nonpos_iff.mp h0)
@@ -118,8 +116,6 @@ theorem picard_unicita_avanti {f : ℝ → ℝ → ℝ} {y₁ y₂ : ℝ → ℝ
 theorem picard_unicita {f : ℝ → ℝ → ℝ} {y₁ y₂ : ℝ → ℝ} {a t₀ b L : ℝ}
     (ht₀ : t₀ ∈ Icc a b) (hL : 0 ≤ L)
     (hlip : ∀ t ∈ Icc a b, ∀ u v : ℝ, |f t u - f t v| ≤ L * |u - v|)
-    (h1_cont : ContinuousOn y₁ (Icc a b))
-    (h2_cont : ContinuousOn y₂ (Icc a b))
     (h1_d : ∀ t ∈ Icc a b, HasDerivAt y₁ (f t (y₁ t)) t)
     (h2_d : ∀ t ∈ Icc a b, HasDerivAt y₂ (f t (y₂ t)) t)
     (hf1_cont : ContinuousOn (fun t => f t (y₁ t)) (Icc a b))
@@ -130,8 +126,6 @@ theorem picard_unicita {f : ℝ → ℝ → ℝ} {y₁ y₂ : ℝ → ℝ} {a t�
   rcases le_total t₀ t with hle | hle
   · exact picard_unicita_avanti ht₀.2 hL
       (fun s hs => hlip s (Icc_subset_Icc_left ht₀.1 hs))
-      (h1_cont.mono (Icc_subset_Icc_left ht₀.1))
-      (h2_cont.mono (Icc_subset_Icc_left ht₀.1))
       (fun s hs => h1_d s (Icc_subset_Icc_left ht₀.1 hs))
       (fun s hs => h2_d s (Icc_subset_Icc_left ht₀.1 hs))
       (hf1_cont.mono (Icc_subset_Icc_left ht₀.1))
@@ -148,8 +142,6 @@ theorem picard_unicita {f : ℝ → ℝ → ℝ} {y₁ y₂ : ℝ → ℝ} {a t�
       (y₁ := fun s => y₁ (refl s))
       (y₂ := fun s => y₂ (refl s))
       (fun s hs u v => by rw [show -f (refl s) u - -f (refl s) v = -(f (refl s) u - f (refl s) v) by ring, abs_neg]; exact hlip (refl s) (hmaps hs) u v)
-      (h1_cont.comp hrefl_cont hmaps)
-      (h2_cont.comp hrefl_cont hmaps)
       (fun s hs => by
         have hd : HasDerivAt refl (-1) s :=
           ((hasDerivAt_const s (2 * t₀)).sub (hasDerivAt_id s)).congr_deriv (by ring)

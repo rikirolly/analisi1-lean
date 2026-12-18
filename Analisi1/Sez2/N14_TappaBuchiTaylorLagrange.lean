@@ -202,4 +202,78 @@ theorem taylor_lagrange {f : ℝ → ℝ} {a b : ℝ} (n : ℕ) (hab : a < b)
   rw [hfK, hK_eq]
   ring
 
+/-- Versione simmetrica di Taylor–Lagrange per `b < a`:
+esiste `c ∈ (b, a)` con la stessa espressione del resto di Lagrange. -/
+theorem taylor_lagrange_gt {f : ℝ → ℝ} {a b : ℝ} (hba : b < a) (n : ℕ)
+    (hcont : ∀ k : ℕ, k ≤ n → ContinuousOn (iteratedDeriv k f) (Icc b a))
+    (hdiff : ∀ k : ℕ, k ≤ n → ∀ x ∈ Ioo b a, DifferentiableAt ℝ (iteratedDeriv k f) x) :
+    ∃ c ∈ Ioo b a,
+      f b = taylorEval f n a b +
+        iteratedDeriv (n + 1) f c * (b - a) ^ (n + 1) / ((n + 1).factorial : ℝ) := by
+  let g : ℝ → ℝ := fun t => f (-t)
+  have hmaps_cc : MapsTo Neg.neg (Icc (-a) (-b)) (Icc b a) := fun t ht =>
+    ⟨by linarith [ht.2], by linarith [ht.1]⟩
+  have hmaps_oo : MapsTo Neg.neg (Ioo (-a) (-b)) (Ioo b a) := fun t ht =>
+    ⟨by linarith [ht.2], by linarith [ht.1]⟩
+  have hiter_neg : ∀ k : ℕ, iteratedDeriv k g = fun t => (-1 : ℝ) ^ k * iteratedDeriv k f (-t) := by
+    intro k
+    ext t
+    exact iteratedDeriv_comp_neg k f t
+  have hg_cont : ∀ k : ℕ, k ≤ n → ContinuousOn (iteratedDeriv k g) (Icc (-a) (-b)) := by
+    intro k hk
+    rw [hiter_neg k]
+    exact continuousOn_const.mul ((hcont k hk).comp continuous_neg.continuousOn hmaps_cc)
+  have hg_diff : ∀ k : ℕ, k ≤ n → ∀ x ∈ Ioo (-a) (-b), DifferentiableAt ℝ (iteratedDeriv k g) x := by
+    intro k hk x hx
+    rw [hiter_neg k]
+    exact (differentiableAt_const _).mul
+      ((hdiff k hk (-x) (hmaps_oo hx)).comp x (hasDerivAt_neg x).differentiableAt)
+  obtain ⟨c', hc', htg⟩ := taylor_lagrange n (show -a < -b by linarith) hg_cont hg_diff
+  refine ⟨-c', hmaps_oo hc', ?_⟩
+  have hpoly : taylorEval g n (-a) (-b) = taylorEval f n a b := by
+    unfold taylorEval
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [hiter_neg k]
+    simp only [neg_neg]
+    have hpow : (-b - -a) ^ k = (-1 : ℝ) ^ k * (b - a) ^ k := by
+      rw [← mul_pow]; congr 1; ring
+    rw [hpow]
+    have hsign : (-1 : ℝ) ^ k * (-1 : ℝ) ^ k = 1 := by
+      rw [← mul_pow]; norm_num
+    calc ((-1 : ℝ) ^ k * iteratedDeriv k f a) * ((-1 : ℝ) ^ k * (b - a) ^ k) / (k.factorial : ℝ)
+        = ((-1 : ℝ) ^ k * (-1 : ℝ) ^ k) * (iteratedDeriv k f a * (b - a) ^ k) / (k.factorial : ℝ) := by ring
+      _ = iteratedDeriv k f a * (b - a) ^ k / (k.factorial : ℝ) := by rw [hsign, one_mul]
+  have hrem : iteratedDeriv (n + 1) g c' * (-b - -a) ^ (n + 1) / ((n + 1).factorial : ℝ) =
+      iteratedDeriv (n + 1) f (-c') * (b - a) ^ (n + 1) / ((n + 1).factorial : ℝ) := by
+    rw [hiter_neg (n + 1)]
+    have hpow : (-b - -a) ^ (n + 1) = (-1 : ℝ) ^ (n + 1) * (b - a) ^ (n + 1) := by
+      rw [← mul_pow]; congr 1; ring
+    rw [hpow]
+    have hsign : (-1 : ℝ) ^ (n + 1) * (-1 : ℝ) ^ (n + 1) = 1 := by
+      rw [← mul_pow]; norm_num
+    calc ((-1 : ℝ) ^ (n + 1) * iteratedDeriv (n + 1) f (-c')) *
+          ((-1 : ℝ) ^ (n + 1) * (b - a) ^ (n + 1)) / ((n + 1).factorial : ℝ)
+        = ((-1 : ℝ) ^ (n + 1) * (-1 : ℝ) ^ (n + 1)) *
+          (iteratedDeriv (n + 1) f (-c') * (b - a) ^ (n + 1)) / ((n + 1).factorial : ℝ) := by ring
+      _ = iteratedDeriv (n + 1) f (-c') * (b - a) ^ (n + 1) / ((n + 1).factorial : ℝ) := by
+          rw [hsign, one_mul]
+  have hgb : g (-b) = f b := by simp [g]
+  rw [hgb, hpoly, hrem] at htg
+  exact htg
+
+/-- Forma bilatera di Taylor–Lagrange per ogni `a ≠ b`:
+esiste `c` strettamente compreso tra `a` e `b` (in `Ioo (min a b) (max a b)`)
+che soddisfa la formula di Taylor con resto di Lagrange. -/
+theorem taylor_lagrange_ne {f : ℝ → ℝ} {a b : ℝ} (hne : a ≠ b) (n : ℕ)
+    (hcont : ∀ k : ℕ, k ≤ n → ContinuousOn (iteratedDeriv k f) (uIcc a b))
+    (hdiff : ∀ k : ℕ, k ≤ n → ∀ x ∈ Ioo (min a b) (max a b), DifferentiableAt ℝ (iteratedDeriv k f) x) :
+    ∃ c ∈ Ioo (min a b) (max a b),
+      f b = taylorEval f n a b +
+        iteratedDeriv (n + 1) f c * (b - a) ^ (n + 1) / ((n + 1).factorial : ℝ) := by
+  rcases lt_or_gt_of_ne hne with hab | hba
+  · rw [min_eq_left hab.le, max_eq_right hab.le] at hdiff ⊢
+    exact taylor_lagrange n hab (fun k hk => by simpa [uIcc_of_le hab.le] using hcont k hk) hdiff
+  · rw [min_eq_right hba.le, max_eq_left hba.le] at hdiff ⊢
+    exact taylor_lagrange_gt hba n (fun k hk => by simpa [uIcc_of_ge hba.le] using hcont k hk) hdiff
+
 end Analisi1

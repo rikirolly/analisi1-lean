@@ -12,6 +12,54 @@ OUT_TEX = ROOT / "docs" / "dimostrazioni.tex"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 
+def md_lists_to_latex(s: str) -> str:
+    """Converte **grassetto**, liste '- ' / '1. ', $$...$$ e virgolette in LaTeX pulito."""
+    # Converte blocchi display math $$...$$ in \[...\]
+    s = re.sub(r'\$\$([\s\S]*?)\$\$', lambda m: r"\[" + m.group(1) + r"\]", s)
+    # Converte **grassetto** in \textbf{...}
+    s = re.sub(r'\*\*([^*]+)\*\*', r'\\textbf{\1}', s)
+    # Converte virgolette dritte attorno a parole in virgolette LaTeX
+    s = re.sub(r'"([^"\n]+)"', r"``\1''", s)
+    lines = s.splitlines()
+    out = []
+    list_env = None
+    for line in lines:
+        m_ul = re.match(r'^\s*-\s+(.*)$', line)
+        m_ol = re.match(r'^\s*\d+\.\s+(.*)$', line)
+        if m_ul:
+            if list_env != "itemize":
+                if list_env:
+                    out.append(f"\\end{{{list_env}}}")
+                out.append(r"\begin{itemize}")
+                list_env = "itemize"
+            out.append(r"  \item " + m_ul.group(1))
+        elif m_ol:
+            if list_env != "enumerate":
+                if list_env:
+                    out.append(f"\\end{{{list_env}}}")
+                out.append(r"\begin{enumerate}")
+                list_env = "enumerate"
+            out.append(r"  \item " + m_ol.group(1))
+        else:
+            if list_env:
+                out.append(f"\\end{{{list_env}}}")
+                list_env = None
+            out.append(line)
+    if list_env:
+        out.append(f"\\end{{{list_env}}}")
+    return "\n".join(out)
+
+
+def read_versions() -> tuple[str, str]:
+    """Legge le versioni di Lean e Mathlib da lean-toolchain e lakefile.toml."""
+    tc = (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+    lean_ver = tc.split(":", 1)[1].strip() if ":" in tc else tc
+    lf = (ROOT / "lakefile.toml").read_text(encoding="utf-8")
+    m = re.search(r'name\s*=\s*"mathlib"[\s\S]*?rev\s*=\s*"([^"]+)"', lf)
+    mathlib_ver = m.group(1) if m else lean_ver
+    return lean_ver, mathlib_ver
+
+
 def parse_proofs_tex(path: Path) -> dict[str, dict[str, str]]:
     """Legge i blocchi %% NODE Nxx da proofs/dimostrazioni.tex."""
     text = path.read_text(encoding="utf-8")
@@ -27,39 +75,21 @@ def parse_proofs_tex(path: Path) -> dict[str, dict[str, str]]:
         title_tex = m_title.group(1).strip()
         stmt_tex = m_stmt.group(1).strip()
         proof_tex = m_stmt.group(2).strip()
+        title_clean = md_lists_to_latex(title_tex)
+        stmt_clean = md_lists_to_latex(stmt_tex)
+        proof_clean = md_lists_to_latex(proof_tex)
         raw_tex = (
-            f"\\begin{{theorem}}[{title_tex}]\n{stmt_tex}\n\\end{{theorem}}\n\n"
-            f"\\begin{{proof}}\n{proof_tex}\n\\end{{proof}}"
+            f"\\begin{{theorem}}[{title_clean}]\n{stmt_clean}\n\\end{{theorem}}\n\n"
+            f"\\begin{{proof}}\n{proof_clean}\n\\end{{proof}}"
         )
         result[nid] = {
             "titleTex": title_tex,
+            "titleLatex": title_clean,
             "statementTex": stmt_tex,
             "proofTex": proof_tex,
             "rawTex": raw_tex,
         }
     return result
-
-
-def md_lists_to_latex(s: str) -> str:
-    """Converte **grassetto** e liste '- ' nel file .tex esportato."""
-    s = re.sub(r'\*\*([^*]+)\*\*', r'\\textbf{\1}', s)
-    lines = s.splitlines()
-    out = []
-    in_list = False
-    for line in lines:
-        if line.startswith("- "):
-            if not in_list:
-                out.append(r"\begin{itemize}")
-                in_list = True
-            out.append(r"  \item " + line[2:])
-        else:
-            if in_list:
-                out.append(r"\end{itemize}")
-                in_list = False
-            out.append(line)
-    if in_list:
-        out.append(r"\end{itemize}")
-    return "\n".join(out)
 
 # Coordinate SVG fedeli alla disposizione dell'immagine originale
 # Palette per gruppo semantico (come nel diagramma)
@@ -95,7 +125,7 @@ NODES = [
      "x": 266, "y": 144, "w": 210, "h": 62,
      "lines": ["Monotona ⇒", "regolare"],
      "title": "Regolarità delle successioni monotone",
-     "statement": "Ogni successione monotona crescente e superiormente limitata converge al proprio sup; se non limitata, diverge a +∞. Analogo per le decrescenti (al proprio inf).",
+     "statement": "Ogni successione monotona crescente converge al proprio sup se superiormente limitata, oppure diverge a +∞. Analogo per le decrescenti (converge all'inf o diverge a -∞).",
      "note": "Deduce la convergenza direttamente da completezza_sup (N01) e l'analogo decrescente passando a -aₙ."},
     {"id": "N06", "file": "Analisi1/Sez1/N06_BolzanoWeierstrass.lean", "sez": 1, "cat": "green",
      "x": 20, "y": 144, "w": 210, "h": 62,
@@ -116,7 +146,7 @@ NODES = [
      "lines": ["Weierstrass", "(max e min)"],
      "title": "Teorema di Weierstrass (max e min)",
      "statement": "Ogni funzione continua f : ℝ → ℝ su un intervallo chiuso e limitato [a, b] (a ≤ b) è limitata e assume minimo e massimo assoluto su [a, b].",
-     "note": "Prima dimostra la limitatezza per assurdo via Bolzano–Weierstrass (N06), poi estrae una successione massimizzante convergente."},
+     "note": "Prima dimostra la limitatezza per assurdo via Bolzano–Weierstrass (N06), poi usa completezza_sup (N01) ed estrae una successione massimizzante convergente."},
     {"id": "N09", "file": "Analisi1/Sez2/N09_RolleFermat.lean", "sez": 2, "cat": "red",
      "x": 266, "y": 274, "w": 210, "h": 62,
      "lines": ["Rolle", "(+ Fermat)"],
@@ -151,7 +181,7 @@ NODES = [
      "x": 512, "y": 362, "w": 210, "h": 62,
      "lines": ["Tappa-buchi,", "Taylor–Lagrange"],
      "title": "Teorema tappa-buchi e Taylor con resto di Lagrange",
-     "statement": "Tappa-buchi: se f continua in x₀, derivabile in un intorno forato e f'(x) → L, allora f'(x₀) = L. Taylor–Lagrange: f(b) = Tₙ(f, a)(b) + f^(n+1)(c)·(b - a)^(n+1)/(n+1)! per qualche c ∈ (a, b).",
+     "statement": "Tappa-buchi: se f continua in x₀, derivabile in un intorno forato e f'(x) → L, allora f'(x₀) = L. Taylor–Lagrange (bilatero, a ≠ b): f(b) = Tₙ(f, a)(b) + f^(n+1)(c)·(b - a)^(n+1)/(n+1)! per qualche c tra a e b.",
      "note": "Tappa-buchi usa Lagrange (N10); Taylor–Lagrange importa e chiama direttamente teorema_rolle (N09) su Φ(t) = f(b) - Tₙ(f, t)(b) - K·(b - t)^(n+1)."},
 
     # Sezione 3 · dal segno del rapporto incrementale
@@ -228,7 +258,7 @@ NODES = [
      "lines": ["Per parti,", "sostituzione"],
      "title": "Integrazione per parti e per sostituzione",
      "statement": "Per parti: ∫ₐᵇ f·g' = f(b)g(b) - f(a)g(a) - ∫ₐᵇ f'·g. Sostituzione: ∫ₐᵇ f(g(x))·g'(x) dx = ∫_{g(a)}^{g(b)} f(u) du.",
-     "note": "Entrambe discendono direttamente da Torricelli–Barrow (N22) su f·g e su F ∘ g."},
+     "note": "Per parti usa Torricelli–Barrow (N22) su f·g; per sostituzione combina il TFC (N21) e Torricelli–Barrow (N22) su F ∘ g."},
     {"id": "N27", "file": "Analisi1/Sez4/N27_TaylorRestoIntegrale.lean", "sez": 4, "cat": "teal",
      "x": 758, "y": 798, "w": 210, "h": 62,
      "lines": ["Taylor con", "resto integrale"],
@@ -245,7 +275,7 @@ NODES = [
      "x": 266, "y": 906, "w": 210, "h": 62,
      "lines": ["Forzate:", "y_p = x^μ q e^(γx)"],
      "title": "Soluzioni particolari forzate y_p = x^μ q(x) e^(γx)",
-     "statement": "Per a y'' + b y' + c y = P(x) e^(γx) (a ≠ 0), con μ ∈ {0, 1, 2} molteplicità di γ come radice caratteristica, esiste un polinomio q ∈ ℝ[X] tale che y_p(x) = x^μ q(x) e^(γx) è soluzione particolare. La soluzione generale è y_p + c₁y₁ + c₂y₂.",
+     "statement": "Per a y'' + b y' + c y = P(x) e^(γx) (a ≠ 0), con μ = molteplicitaCaratt(a,b,c,γ) ∈ {0, 1, 2}, esiste q ∈ ℝ[X] con deg(q) ≤ deg(P) tale che y_p(x) = x^μ q(x) e^(γx) è soluzione particolare. La soluzione generale è y_p + c₁y₁ + c₂y₂.",
      "note": "Il principio di sovrapposizione usa wronskiano_base_soluzioni (N28); l'esistenza di y_p = x^μ q e^(γx) è algebrica (operatore L_γ su ℝ[X])."},
     {"id": "N30", "file": "Analisi1/Sez4/N30_Picard.lean", "sez": 4, "cat": "purple",
      "x": 512, "y": 906, "w": 210, "h": 62,
@@ -355,7 +385,7 @@ tex_doc = [
     r"\usepackage{amsmath,amssymb,amsthm}",
     r"\usepackage[margin=2.2cm]{geometry}",
     r"\usepackage{hyperref}",
-    r"\newtheorem{theorem}{Teorema}[section]",
+    r"\newtheorem{theorem}{Teorema}",
     r"\title{Analisi 1 in Lean 4 -- Dimostrazioni}",
     r"\author{Repository \href{https://github.com/rikirolly/analisi1-lean}{\texttt{rikirolly/analisi1-lean}}}",
     r"\date{}",
@@ -371,7 +401,7 @@ for n in data_nodes:
         tex_doc.append(f"\n\\section*{{{sec_titles[cur_sec]}}}")
         tex_doc.append(f"\\addcontentsline{{toc}}{{section}}{{{sec_titles[cur_sec]}}}")
     tex_doc.append(f"\n% {n['id']} ({n['file']})")
-    tex_doc.append(f"\\begin{{theorem}}[{n['id']} -- {n['titleTex']}]")
+    tex_doc.append(f"\\begin{{theorem}}[{n['id']} -- {proofs_by_id[n['id']]['titleLatex']}]")
     tex_doc.append(md_lists_to_latex(n["statementTex"]))
     tex_doc.append(r"\end{theorem}")
     tex_doc.append(r"\begin{proof}")
@@ -390,8 +420,8 @@ payload = {
         "theoremCount": total_theorems,
         "lineCount": total_lines,
         "sorryCount": sorry_count,
-        "leanVersion": "v4.36.0",
-        "mathlibVersion": "v4.36.0",
+        "leanVersion": read_versions()[0],
+        "mathlibVersion": read_versions()[1],
     },
 }
 
@@ -1293,6 +1323,7 @@ function edgePath(e) {
       "N02->N04": `M ${a.x + a.w * 0.72} ${a.y} Q 617 8, ${b.x + b.w * 0.28} ${b.y}`,
       "N09->N14": `M ${a.x + a.w * 0.85} ${a.y + a.h} Q 495 352, ${b.x + b.w * 0.15} ${b.y}`,
       "N15->N17": `M ${a.x + a.w * 0.72} ${a.y} Q 371 452, ${b.x + b.w * 0.28} ${b.y}`,
+      "N01->N08": `M ${a.x + 6} ${a.y + a.h} C -10 165, -10 245, ${b.x} ${b.y + b.h * 0.35}`,
       "N01->N16": `M ${a.x} ${a.y + a.h * 0.5} C -6 220, -6 472, ${b.x} ${b.y + b.h * 0.18}`,
       "N01->N19": `M ${a.x + 8} ${a.y + a.h} C -8 280, -8 460, ${b.x} ${b.y + b.h * 0.5}`,
       "N08->N20": `M ${a.x + a.w * 0.12} ${a.y + a.h} C 14 440, 220 555, ${b.x + b.w * 0.16} ${b.y}`,
@@ -1301,6 +1332,8 @@ function edgePath(e) {
       "N08->N24": `M ${a.x + a.w * 0.55} ${a.y + a.h} C 185 450, 250 580, ${b.x + b.w * 0.22} ${b.y}`,
       "N11->N28": `M ${a.x + a.w * 0.92} ${a.y + a.h} C 1038 560, 1038 880, ${b.x + b.w * 0.5} ${b.y + b.h}`,
       "N11->N30": `M ${a.x + a.w * 0.96} ${a.y + a.h} C 1046 580, 1046 937, ${b.x + b.w} ${b.y + b.h * 0.5}`,
+      "N21->N26": `M ${a.x + a.w * 0.85} ${a.y + a.h} Q 735 696, ${b.x + b.w * 0.15} ${b.y}`,
+      "N22->N27": `M ${a.x + a.w} ${a.y + a.h * 0.82} C 1012 706, 1012 786, ${b.x + b.w} ${b.y + b.h * 0.5}`,
       "N21->N30": `M ${a.x + a.w * 0.42} ${a.y + a.h} C 495 790, 495 860, ${b.x + b.w * 0.42} ${b.y}`,
       "N22->N30": `M ${a.x + a.w * 0.25} ${a.y + a.h} C 745 815, 725 885, ${b.x + b.w * 0.85} ${b.y}`,
     };
@@ -1443,28 +1476,43 @@ function escapeHtml(s) {
 
 function highlightLean(src) {
   const kw = new Set(["import","namespace","end","theorem","lemma","def","private","noncomputable","open","by","let","have","set","show","from","where","fun","if","then","else","match","with","in","do","return","calc","for","Prop","Type","Sort","ℝ","ℕ","ℤ","ℚ"]);
-  const tac = new Set(["intro","intros","exact","apply","refine","rw","simp","simp_all","simpa","linarith","nlinarith","ring","ring_nf","field_simp","positivity","omega","rcases","obtain","cases","induction","constructor","ext","congr","change","dsimp","unfold","push_neg","by_contra","by_cases","filter_upwards","calc","rwa","subst","left","right","linear_combination","split_ifs","interval_cases","conv_rhs","trivial","rfl"]);
+  const tac = new Set(["intro","intros","exact","apply","refine","rw","simp","simp_all","simpa","linarith","nlinarith","ring","ring_nf","field_simp","positivity","omega","rcases","obtain","cases","induction","constructor","ext","congr","change","dsimp","unfold","push","push_neg","push_cast","by_contra","by_cases","filter_upwards","calc","rwa","subst","left","right","linear_combination","split_ifs","interval_cases","conv_rhs","trivial","rfl","choose","exact_mod_cast","norm_num","exfalso"]);
   const lines = src.split("\n");
+  let commentDepth = 0;
   return lines.map((raw, idx) => {
     const ln = `<span class="ln">${idx + 1}</span>`;
     let out = "";
     let i = 0;
     while (i < raw.length) {
+      // Continua commento blocco multilinea (supporta anche /- annidati)
+      if (commentDepth > 0) {
+        let j = i;
+        while (j < raw.length && commentDepth > 0) {
+          if (raw.startsWith("/-", j)) { commentDepth++; j += 2; }
+          else if (raw.startsWith("-/", j)) { commentDepth--; j += 2; }
+          else { j++; }
+        }
+        out += `<span class="tok-cm">${escapeHtml(raw.slice(i, j))}</span>`;
+        i = j;
+        continue;
+      }
       // Line comment
       if (raw.startsWith("--", i)) {
         out += `<span class="tok-cm">${escapeHtml(raw.slice(i))}</span>`;
         break;
       }
-      // Block comment start (single-line safe)
+      // Block comment start (single-line o multi-line)
       if (raw.startsWith("/-", i)) {
-        const end = raw.indexOf("-/", i + 2);
-        if (end !== -1) {
-          out += `<span class="tok-cm">${escapeHtml(raw.slice(i, end + 2))}</span>`;
-          i = end + 2;
-          continue;
+        commentDepth = 1;
+        let j = i + 2;
+        while (j < raw.length && commentDepth > 0) {
+          if (raw.startsWith("/-", j)) { commentDepth++; j += 2; }
+          else if (raw.startsWith("-/", j)) { commentDepth--; j += 2; }
+          else { j++; }
         }
-        out += `<span class="tok-cm">${escapeHtml(raw.slice(i))}</span>`;
-        break;
+        out += `<span class="tok-cm">${escapeHtml(raw.slice(i, j))}</span>`;
+        i = j;
+        continue;
       }
       const ch = raw[i];
       if (ch === '"') {
@@ -1768,7 +1816,8 @@ window.addEventListener("load", () => {
 </html>
 """
 
-html = HTML_TEMPLATE.replace("__PAYLOAD__", json.dumps(payload, ensure_ascii=False))
+safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+html = HTML_TEMPLATE.replace("__PAYLOAD__", safe_json)
 OUT.write_text(html, encoding="utf-8")
 print(f"Generated {OUT} ({OUT.stat().st_size:,} bytes)")
 print(f"Generated {OUT_TEX} ({OUT_TEX.stat().st_size:,} bytes)")

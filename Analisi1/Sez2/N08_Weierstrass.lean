@@ -1,9 +1,10 @@
+import Analisi1.Sez1.N01_Completezza
 import Analisi1.Sez1.N06_BolzanoWeierstrass
 
 /-!
 # Nodo 8 · Teorema di Weierstrass (massimo e minimo assoluto)
 
-Dipende da: `N06_BolzanoWeierstrass` (e transitivamente `N01_Completezza`).
+Dipende da: `N01_Completezza` (`completezza_sup`) e `N06_BolzanoWeierstrass` (`bolzano_weierstrass`).
 Ogni funzione continua `f : ℝ → ℝ` su un intervallo chiuso e limitato `[a, b]` (`a ≤ b`)
 è limitata e assume massimo e minimo assoluto su `[a, b]`.
 -/
@@ -21,7 +22,7 @@ theorem continua_superiormente_limitata {f : ℝ → ℝ} {a b : ℝ} (_hab : a 
   have hex : ∀ n : ℕ, ∃ x ∈ Icc a b, (n : ℝ) < f x := by
     intro n
     have hnot : ¬ (∀ y ∈ f '' Icc a b, y ≤ (n : ℝ)) := fun h => hnbdd ⟨n, h⟩
-    push_neg at hnot
+    push Not at hnot
     obtain ⟨_, ⟨x, hx, rfl⟩, hlt⟩ := hnot
     exact ⟨x, hx, hlt⟩
   choose x hx hfx using hex
@@ -64,7 +65,7 @@ theorem teorema_weierstrass_max {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
       intro hle
       have := hM.2 hle
       linarith
-    push_neg at hnot
+    push Not at hnot
     obtain ⟨_, ⟨x, hx, rfl⟩, hlt⟩ := hnot
     exact ⟨x, hx, hlt⟩
   choose x hx hfx using hex

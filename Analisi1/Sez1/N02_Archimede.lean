@@ -12,7 +12,7 @@ namespace Analisi1
 /-- Proprietà archimedea: per ogni `x : ℝ` esiste `n : ℕ` tale che `x < n`. -/
 theorem proprieta_archimedea (x : ℝ) : ∃ n : ℕ, x < n := by
   by_contra h
-  push_neg at h
+  push Not at h
   let S : Set ℝ := Set.range (fun n : ℕ => (n : ℝ))
   have hne : S.Nonempty := ⟨0, ⟨0, by simp⟩⟩
   have hbdd : BddAbove S := ⟨x, by rintro _ ⟨n, rfl⟩; exact h n⟩
@@ -21,7 +21,7 @@ theorem proprieta_archimedea (x : ℝ) : ∃ n : ℕ, x < n := by
     intro hle
     have := hs.2 hle
     linarith
-  push_neg at hnot
+  push Not at hnot
   obtain ⟨_, ⟨n, rfl⟩, hlt⟩ := hnot
   have hmem : ((n + 1 : ℕ) : ℝ) ∈ S := ⟨n + 1, rfl⟩
   have hle' : ((n + 1 : ℕ) : ℝ) ≤ s := hs.1 hmem

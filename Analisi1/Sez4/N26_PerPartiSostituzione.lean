@@ -1,9 +1,10 @@
+import Analisi1.Sez4.N21_TFC
 import Analisi1.Sez4.N22_TorricelliBarrow
 
 /-!
 # Nodo 26 · Integrazione per parti e per sostituzione
 
-Dipende da: `N22_TorricelliBarrow` (e transitivamente `N21_TFC`).
+Dipende da: `N21_TFC` (`continua_funzione_integrale`, `teorema_fondamentale_calcolo`) e `N22_TorricelliBarrow` (`teorema_torricelli_barrow`).
 Entrambe le regole sono dedotte direttamente da `teorema_torricelli_barrow`.
 -/
 

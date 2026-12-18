@@ -18,7 +18,7 @@ theorem teorema_heine_cantor {f : ℝ → ℝ} {a b : ℝ}
     UniformContinuousOn f (Icc a b) := by
   rw [Metric.uniformContinuousOn_iff]
   by_contra hnot
-  push_neg at hnot
+  push Not at hnot
   obtain ⟨ε, hε, hfail⟩ := hnot
   have hex : ∀ n : ℕ, ∃ x ∈ Icc a b, ∃ y ∈ Icc a b,
       dist x y < 1 / ((n : ℝ) + 1) ∧ ε ≤ dist (f x) (f y) :=

@@ -24,13 +24,13 @@ private lemma esiste_intero_tra (t : ℝ) : ∃ k : ℤ, t < k ∧ (k : ℝ) ≤
       linarith
     | succ r =>
       have hmin : ¬ (s < r) := Nat.find_min hex (by omega)
-      push_neg at hmin
+      push Not at hmin
       simp only [Nat.cast_succ]
       linarith
   by_cases ht : 0 ≤ t
   · obtain ⟨m, h1, h2⟩ := h_pos t ht
     exact ⟨m, by exact_mod_cast h1, by exact_mod_cast h2⟩
-  · push_neg at ht
+  · push Not at ht
     obtain ⟨n, hn⟩ := proprieta_archimedea (-t)
     have hshift : 0 ≤ t + n := by linarith
     obtain ⟨m, h1, h2⟩ := h_pos (t + n) hshift

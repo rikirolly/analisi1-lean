@@ -169,7 +169,7 @@ theorem unicita_cauchy_omogenea2 {p q z z' : ℝ → ℝ} {a b x₀ : ℝ}
         have := hanti (left_mem_Icc.mpr hle) (right_mem_Icc.mpr hle) hle
         simpa [g, hE0] using this
       have hE_le : E x ≤ 0 := by
-        by_contra hpos; push_neg at hpos
+        by_contra hpos; push Not at hpos
         linarith [mul_pos hpos (Real.exp_pos (-K * (x - x₀)))]
       exact le_antisymm hE_le (by simp only [E]; positivity)
     · let g : ℝ → ℝ := fun t => E t * Real.exp (K * (t - x₀))
@@ -195,7 +195,7 @@ theorem unicita_cauchy_omogenea2 {p q z z' : ℝ → ℝ} {a b x₀ : ℝ}
         have := hmono (left_mem_Icc.mpr hle) (right_mem_Icc.mpr hle) hle
         simpa [g, hE0] using this
       have hE_le : E x ≤ 0 := by
-        by_contra hpos; push_neg at hpos
+        by_contra hpos; push Not at hpos
         linarith [mul_pos hpos (Real.exp_pos (K * (x - x₀)))]
       exact le_antisymm hE_le (by simp only [E]; positivity)
   simp only [E] at hE_zero

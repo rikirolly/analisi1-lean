@@ -76,7 +76,7 @@ Per (2) si ha $r^{n-k} \to 0$, e per confronto $\frac{a^n}{n!} \to 0$.
 %% NODE N05
 %% TITLE Regolarità delle successioni monotone
 %% STATEMENT
-Ogni successione monotona crescente $(a_n)$ converge al suo estremo superiore se è superiormente limitata, oppure diverge a $+\infty$ se non lo è. Analogamente, ogni successione decrescente e inferiormente limitata converge al suo estremo inferiore.
+Ogni successione monotona crescente $(a_n)$ converge al suo estremo superiore se è superiormente limitata, oppure diverge a $+\infty$ se non lo è. Analogamente, ogni successione decrescente converge al suo estremo inferiore se è inferiormente limitata, oppure diverge a $-\infty$ se non lo è.
 %% PROOF
 Supponiamo $(a_n)$ crescente e superiormente limitata. L'immagine $\{a_n : n \in \mathbb{N}\}$ è non vuota e superiormente limitata; per la completezza di $\mathbb{R}$ (Nodo~1) esiste $L = \sup\{a_n\}$.
 
@@ -86,7 +86,7 @@ ossia $|a_n - L| < \varepsilon$. Dunque $a_n \to L$.
 
 Se invece $(a_n)$ è crescente e non superiormente limitata, dato $M \in \mathbb{R}$ esiste $N$ con $a_N > M$; per monotonia $a_n \ge a_N > M$ per ogni $n \ge N$, quindi $a_n \to +\infty$.
 
-Infine, se $(a_n)$ è decrescente e inferiormente limitata, si applica il risultato crescente a $(-a_n)$, ottenendo $-a_n \to L'$ e quindi $a_n \to -L' = \inf\{a_n\}$.
+Infine, se $(a_n)$ è decrescente, si applica il risultato crescente a $(-a_n)$: se è inferiormente limitata si ottiene $-a_n \to L'$ e quindi $a_n \to -L' = \inf\{a_n\}$; se non lo è, $-a_n \to +\infty$ e quindi $a_n \to -\infty$.
 
 %% NODE N06
 %% TITLE Teorema di Bolzano–Weierstrass
@@ -225,7 +225,7 @@ Poiché $a < c < x < a + \delta$, segue $\left|\frac{f(x)}{g(x)} - L\right| = \l
 %% STATEMENT
 **Tappa-buchi:** se $f$ è continua su $[a, b]$, derivabile su $(a, b) \setminus \{x_0\}$ ($x_0 \in (a, b)$) e $\lim_{x \to x_0} f'(x) = L$, allora $f$ è derivabile in $x_0$ con $f'(x_0) = L$.
 
-**Taylor–Lagrange:** se $f, f', \dots, f^{(n)}$ sono continue su $[a, b]$ ($a < b$) e derivabili su $(a, b)$, esiste $c \in (a, b)$ tale che
+**Taylor–Lagrange:** se $f, f', \dots, f^{(n)}$ sono continue sull'intervallo chiuso di estremi $a$ e $b$ ($a \ne b$) e derivabili sull'intervallo aperto corrispondente, esiste $c$ strettamente compreso tra $a$ e $b$ tale che
 $$f(b) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(b - a)^k + \frac{f^{(n+1)}(c)}{(n+1)!}(b - a)^{n+1}.$$
 %% PROOF
 **Tappa-buchi.** Dato $\varepsilon > 0$, esiste $\delta > 0$ tale che $0 < |c - x_0| < \delta \implies |f'(c) - L| < \varepsilon$. Per $x \ne x_0$ con $|x - x_0| < \min(\delta, x_0 - a, b - x_0)$, si applica il teorema di Lagrange (Nodo~10) sull'intervallo compreso tra $x_0$ e $x$: esiste $c$ strettamente tra $x_0$ e $x$ con
@@ -238,7 +238,7 @@ Poniamo $K = \frac{f(b) - T_n(a)}{(b - a)^{n+1}}$ e consideriamo
 $$\Phi(t) = f(b) - T_n(t) - K(b - t)^{n+1}.$$
 Risulta $\Phi(a) = 0$ (per definizione di $K$) e $\Phi(b) = f(b) - f(b) - 0 = 0$. Applicando il teorema di Rolle (Nodo~9) a $\Phi$ su $[a, b]$, esiste $c \in (a, b)$ con $\Phi'(c) = 0$, ossia
 $$-\frac{f^{(n+1)}(c)}{n!}(b - c)^n + K(n + 1)(b - c)^n = 0.$$
-Poiché $(b - c)^n \ne 0$, si ricava $K = \frac{f^{(n+1)}(c)}{(n+1)!}$, da cui la formula.
+Poiché $(b - c)^n \ne 0$, si ricava $K = \frac{f^{(n+1)}(c)}{(n+1)!}$, da cui la formula per $a < b$. Il caso simmetrico $b < a$ segue applicando il risultato alla funzione riflessa $g(t) = f(-t)$ su $[-a, -b]$.
 
 %% NODE N15
 %% TITLE Permanenza del segno
@@ -260,12 +260,12 @@ Per definizione di derivata, il rapporto incrementale $\frac{f(x) - f(x_0)}{x - 
 $$0 < |x - x_0| < \delta \implies \frac{f(x) - f(x_0)}{x - x_0} > 0.$$
 Pertanto numeratore e denominatore hanno lo stesso segno: se $x < x_0$ allora $f(x) - f(x_0) < 0$, mentre se $x > x_0$ allora $f(x) - f(x_0) > 0$.
 
-**Lemma ponte per Taylor–Peano.** Se $g$ è continua su $[a, b]$ e $g'(t) > 0$ per ogni $t \in (a, b)$, allora $g(a) \le g(b)$. Infatti, posto $S = \{t \in [a, b] : g(a) \le g(t)\}$, per la completezza di $\mathbb{R}$ (Nodo~1) esiste $s = \sup S$, che verifica $g(a) \le g(s)$ per continuità. Se fosse $s \in (a, b)$, per crescenza locale in $s$ esisterebbe $t > s$ in $[a, b]$ con $g(t) > g(s) \ge g(a)$, assurdo; anche il caso $s = a$ porta ad assurdo applicando lo stesso argomento a partire dal punto medio $c = \frac{a+b}{2}$ e mandando $c \to a^+$. Quindi $s = b$ e $g(a) \le g(b)$.
+**Lemma ponte per Taylor–Peano.** Se $g$ è continua su $[a, b]$ e $g'(t) > 0$ per ogni $t \in (a, b)$, allora $g(a) \le g(b)$. Infatti, fissato un qualunque $u \in (a, b)$, poniamo $S = \{t \in [u, b] : g(u) \le g(t)\}$: per la completezza di $\mathbb{R}$ (Nodo~1) esiste $s = \sup S \in [u, b]$, che verifica $g(u) \le g(s)$ per continuità. Se fosse $s < b$, allora $s \in (a, b)$ e per crescenza locale in $s$ esisterebbe $t \in (s, b]$ con $g(t) > g(s) \ge g(u)$, assurdo. Dunque $s = b$ e $g(u) \le g(b)$ per ogni $u \in (a, b)$; passando al limite $u \to a^+$ per continuità si conclude $g(a) \le g(b)$.
 
 %% NODE N17
 %% TITLE Taylor–Peano e test delle derivate successive
 %% STATEMENT
-Se $f$ è derivabile $n$ volte in $x_0$ ($n \ge 1$, con $f, \dots, f^{(n-1)}$ derivabili in un intorno di $x_0$), allora
+Se $n \ge 1$, $f, f', \dots, f^{(n-2)}$ sono derivabili in un intorno di $x_0$ e $f^{(n-1)}$ è derivabile in $x_0$ (cioè esiste $f^{(n)}(x_0)$), allora
 $$\lim_{x \to x_0} \frac{f(x) - \sum_{k=0}^n \frac{f^{(k)}(x_0)}{k!}(x - x_0)^k}{(x - x_0)^n} = 0.$$
 Inoltre, se $f'(x_0) = \dots = f^{(n-1)}(x_0) = 0$ e $f^{(n)}(x_0) \ne 0$:
 - $n$ pari e $f^{(n)}(x_0) > 0$ (resp. $< 0$): $x_0$ è **minimo** (resp. **massimo**) locale stretto;
@@ -284,7 +284,7 @@ Per la permanenza del segno (Nodo~15), in un intorno forato di $x_0$ il rapporto
 %% NODE N18
 %% TITLE $f''(x_0) > 0 \Rightarrow$ convessa in $x_0$
 %% STATEMENT
-Se $f$ e $f'$ sono derivabili in un intorno di $x_0$ e $f''(x_0) > 0$, allora esiste $\delta > 0$ tale che per ogni $x$ con $0 < |x - x_0| < \delta$,
+Se $f$ è derivabile in un intorno di $x_0$, $f'$ è derivabile in $x_0$ e $f''(x_0) > 0$, allora esiste $\delta > 0$ tale che per ogni $x$ con $0 < |x - x_0| < \delta$,
 $$f(x_0) + f'(x_0)(x - x_0) < f(x)$$
 (il grafico di $f$ sta strettamente sopra la retta tangente in $x_0$). Analogamente, se $f''(x_0) < 0$, il grafico sta strettamente sotto la retta tangente.
 %% PROOF
@@ -449,15 +449,15 @@ Per $x \ge x_0$, la funzione $g(t) = E(t)e^{-K(t-x_0)}$ ha $g' \le 0$; per \text
 %% NODE N29
 %% TITLE Soluzioni forzate $y_p = x^\mu q(x) e^{\gamma x}$
 %% STATEMENT
-Per l'equazione lineare a coefficienti costanti $a y'' + b y' + c y = P(x) e^{\gamma x}$ ($a \ne 0$, $P \in \mathbb{R}[X]$, $\gamma \in \mathbb{R}$), esiste un polinomio $q \in \mathbb{R}[X]$ tale che
+Per l'equazione lineare a coefficienti costanti $a y'' + b y' + c y = P(x) e^{\gamma x}$ ($a \ne 0$, $P \in \mathbb{R}[X]$, $\gamma \in \mathbb{R}$), posta $\mu \in \{0, 1, 2\}$ la molteplicità di $\gamma$ come radice di $a r^2 + b r + c$, esiste un polinomio $q \in \mathbb{R}[X]$ con $\deg q \le \deg P$ tale che
 $$y_p(x) = x^\mu\, q(x)\, e^{\gamma x}$$
-risolve l'equazione su tutto $\mathbb{R}$, dove $\mu \in \{0, 1, 2\}$ è la molteplicità di $\gamma$ come radice di $a r^2 + b r + c$. Inoltre, se $y_1, y_2$ formano una base dell'omogenea ($W(x_0) \ne 0$, Nodo~28), ogni soluzione si scrive in modo unico come $y = y_p + c_1 y_1 + c_2 y_2$.
+risolve l'equazione su tutto $\mathbb{R}$. Inoltre, se $y_1, y_2$ formano una base dell'omogenea ($W(x_0) \ne 0$, Nodo~28), ogni soluzione si scrive in modo unico come $y = y_p + c_1 y_1 + c_2 y_2$.
 %% PROOF
 **Sovrapposizione.** La differenza $y - y_p$ risolve l'equazione omogenea $y'' + \frac{b}{a} y' + \frac{c}{a} y = 0$; applicando \texttt{wronskiano\_base\_soluzioni} (Nodo~28) si ottiene la rappresentazione unica $y = y_p + c_1 y_1 + c_2 y_2$.
 
 **Esistenza della soluzione particolare.** Sostituendo $y(x) = u(x) e^{\gamma x}$ nell'equazione e dividendo per $e^{\gamma x}$, si ottiene l'operatore differenziale polinomiale coniugato
 $$L_\gamma(u) = a u'' + \beta u' + \alpha u, \qquad \alpha = a\gamma^2 + b\gamma + c,\quad \beta = 2a\gamma + b.$$
-Poiché $L_\gamma$ è lineare su $\mathbb{R}[X]$, basta mostrare che per ogni monomio $X^d$ esiste un polinomio $q$ tale che $L_\gamma(X^\mu q) = X^d$:
+Poiché $L_\gamma$ è lineare su $\mathbb{R}[X]$, basta mostrare che per ogni monomio $X^d$ esiste un polinomio $q$ con $\deg q \le d$ tale che $L_\gamma(X^\mu q) = X^d$:
 - **$\mu = 0$ ($\alpha \ne 0$):** si procede per induzione forte su $d$. Il resto $R = X^d - \alpha^{-1} L_\gamma(X^d)$ ha grado $< d$ (i termini di grado $\ge d$ si elidono), quindi per ipotesi induttiva $R = L_\gamma(q_R)$ e basta porre $q = \alpha^{-1} X^d + q_R$.
 - **$\mu = 1$ ($\alpha = 0, \beta \ne 0$):** induzione forte su $d$. Posto $\ell = \beta(d + 1) \ne 0$, il resto $R = X^d - \ell^{-1} L_\gamma(X^{d+1})$ ha grado $< d$; scrivendo $R = L_\gamma(X q_R)$ si pone $q = \ell^{-1} X^d + q_R$.
 - **$\mu = 2$ ($\alpha = 0, \beta = 0$):** allora $L_\gamma(u) = a u''$, quindi $L_\gamma\bigl(\frac{X^{d+2}}{a(d+2)(d+1)}\bigr) = X^d$ direttamente.
@@ -465,7 +465,7 @@ Poiché $L_\gamma$ è lineare su $\mathbb{R}[X]$, basta mostrare che per ogni mo
 %% NODE N30
 %% TITLE Condizione di Lipschitz $\Rightarrow$ unicità (Picard)
 %% STATEMENT
-**Lemma di Grönwall:** se $\varphi$ è continua e non negativa su $[t_0, t_1]$, $L \ge 0$ e $\varphi(t) \le C + L \int_{t_0}^t \varphi(s)\, ds$, allora $\varphi(t) \le C e^{L(t - t_0)}$.
+**Lemma di Grönwall:** se $\varphi$ è continua su $[t_0, t_1]$, $L \ge 0$ e $\varphi(t) \le C + L \int_{t_0}^t \varphi(s)\, ds$, allora $\varphi(t) \le C e^{L(t - t_0)}$.
 
 **Unicità di Picard–Lindelöf:** se $f(t, y)$ è $L$-Lipschitziana nella seconda variabile ($|f(t, u) - f(t, v)| \le L|u - v|$) su $[a, b]$, due soluzioni $y_1, y_2$ di $y' = f(t, y)$ con $y_1(t_0) = y_2(t_0)$ ($t_0 \in [a, b]$) coincidono su tutto $[a, b]$.
 %% PROOF

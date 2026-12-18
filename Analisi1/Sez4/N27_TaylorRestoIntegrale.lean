@@ -1,9 +1,10 @@
+import Analisi1.Sez4.N22_TorricelliBarrow
 import Analisi1.Sez4.N26_PerPartiSostituzione
 
 /-!
 # Nodo 27 · Formula di Taylor con resto integrale
 
-Dipende da: `N26_PerPartiSostituzione` (e transitivamente `N22_TorricelliBarrow`).
+Dipende da: `N22_TorricelliBarrow` (`teorema_torricelli_barrow`) e `N26_PerPartiSostituzione` (`integrazione_per_parti`).
 Dimostrata per induzione su `n`:
 - caso base `n = 0`: `teorema_torricelli_barrow`;
 - passo induttivo `n → n + 1`: `integrazione_per_parti` sull'integrale del resto.

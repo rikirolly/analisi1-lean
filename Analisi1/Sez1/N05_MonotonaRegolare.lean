@@ -23,7 +23,7 @@ theorem monotona_limitata_converge_sup {a : ℕ → ℝ} (hmono : Monotone a)
     intro hle
     have := hL.2 hle
     linarith
-  push_neg at hnot
+  push Not at hnot
   obtain ⟨_, ⟨N, rfl⟩, hN⟩ := hnot
   refine ⟨N, fun n hn => ?_⟩
   have hle1 : a N ≤ a n := hmono hn
@@ -56,7 +56,7 @@ theorem monotona_non_limitata_diverge {a : ℕ → ℝ} (hmono : Monotone a)
   rw [tendsto_atTop]
   intro M
   have hnot : ¬ (∀ r ∈ Set.range a, r ≤ M) := fun h => hnbdd ⟨M, h⟩
-  push_neg at hnot
+  push Not at hnot
   obtain ⟨_, ⟨N, rfl⟩, hN⟩ := hnot
   exact eventually_atTop.mpr ⟨N, fun n hn => le_trans hN.le (hmono hn)⟩
 
@@ -69,5 +69,31 @@ theorem monotona_regolare {a : ℕ → ℝ} (hmono : Monotone a) :
     exact ⟨L, ht⟩
   · right
     exact monotona_non_limitata_diverge hmono hbdd
+
+/-- Una successione decrescente non limitata inferiormente diverge a `-∞`. -/
+theorem antitona_non_limitata_diverge {a : ℕ → ℝ} (hanti : Antitone a)
+    (hnbdd : ¬ BddBelow (Set.range a)) :
+    Tendsto a atTop atBot := by
+  have hmono : Monotone (fun n => -a n) := fun i j hij => neg_le_neg (hanti hij)
+  have hnbdd' : ¬ BddAbove (Set.range (fun n => -a n)) := by
+    rintro ⟨M, hM⟩
+    apply hnbdd
+    refine ⟨-M, ?_⟩
+    rintro _ ⟨n, rfl⟩
+    have := hM ⟨n, rfl⟩
+    linarith
+  have hdiv : Tendsto (fun n => -a n) atTop atTop := monotona_non_limitata_diverge hmono hnbdd'
+  exact (tendsto_neg_atTop_atBot.comp hdiv).congr fun n => by simp
+
+/-- Teorema completo di regolarità per successioni decrescenti: ogni successione decrescente
+ammette limite in `ℝ ∪ {-∞}`. -/
+theorem antitona_regolare {a : ℕ → ℝ} (hanti : Antitone a) :
+    (∃ L : ℝ, Tendsto a atTop (nhds L)) ∨ Tendsto a atTop atBot := by
+  by_cases hbdd : BddBelow (Set.range a)
+  · left
+    obtain ⟨L, _, ht⟩ := antitona_limitata_converge_inf hanti hbdd
+    exact ⟨L, ht⟩
+  · right
+    exact antitona_non_limitata_diverge hanti hbdd
 
 end Analisi1

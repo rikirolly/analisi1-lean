@@ -29,13 +29,13 @@ theorem teorema_bolzano {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
   have hc_mem : c ∈ Icc a b := ⟨hc_ge, hc_le⟩
   have hfc_le : f c ≤ 0 := by
     by_contra hpos
-    push_neg at hpos
+    push Not at hpos
     have hev : ∀ᶠ x in nhdsWithin c (Icc a b), 0 < f x :=
       (hcont c hc_mem).tendsto.eventually (Ioi_mem_nhds hpos)
     rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
     obtain ⟨δ, hδ, h⟩ := hev
     have hnot : ¬ (∀ x ∈ S, x ≤ c - δ) := fun hle => by linarith [hc.2 hle]
-    push_neg at hnot
+    push Not at hnot
     obtain ⟨x, hxS, hx_gt⟩ := hnot
     have hx_le : x ≤ c := hc.1 hxS
     have hdist : dist x c < δ := by
@@ -43,7 +43,7 @@ theorem teorema_bolzano {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     linarith [h hdist hxS.1, hxS.2]
   have hfc_ge : 0 ≤ f c := by
     by_contra hneg
-    push_neg at hneg
+    push Not at hneg
     have hcb : c < b := by
       rcases eq_or_lt_of_le hc_le with heq | hlt
       · exfalso; rw [heq] at hneg; linarith

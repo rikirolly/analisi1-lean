@@ -41,13 +41,13 @@ theorem esiste_sottosuccessione_monotona (a : ℕ → ℝ) :
       hφ_peak i (φ j) (hφ_strict.monotone hij)
     exact ⟨φ, hφ_strict, Or.inr hanti⟩
   · -- Finiti picchi ⇒ oltre un certo N nessun indice è un picco ⇒ sottosuccessione crescente
-    push_neg at hinf
+    push Not at hinf
     obtain ⟨N, hN⟩ := hinf
     have hup : ∀ n : ℕ, N ≤ n → ∃ m : ℕ, n < m ∧ a n < a m := by
       intro n hn
       have hnp : ¬ IsPeak a n := hN n hn
       unfold IsPeak at hnp
-      push_neg at hnp
+      push Not at hnp
       obtain ⟨m, hm_ge, hm_gt⟩ := hnp
       refine ⟨m, ?_, hm_gt⟩
       rcases eq_or_lt_of_le hm_ge with rfl | hlt

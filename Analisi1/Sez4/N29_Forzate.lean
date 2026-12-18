@@ -114,23 +114,42 @@ private lemma eq_sum_range_of_coeff_zero {R : ℝ[X]} {d : ℕ} (h : ∀ i, d �
     intro j hj
     simp [coeff_C_mul, coeff_X_pow, show i ≠ j by have := Finset.mem_range.mp hj; omega]
 
-/-- Riduzione generale da una famiglia di soluzioni per ogni monomio `X^d`
-a una soluzione per qualsiasi polinomio `P : ℝ[X]`. -/
+/-- Molteplicità algebrica `μ ∈ {0, 1, 2}` di `γ` come radice del polinomio caratteristico
+`a r² + b r + c` (con `a ≠ 0`). -/
+noncomputable def molteplicitaCaratt (a b c γ : ℝ) : ℕ :=
+  if a * γ ^ 2 + b * γ + c ≠ 0 then 0
+  else if 2 * a * γ + b ≠ 0 then 1
+  else 2
+
+/-- Lemma ausiliario sul grado di una combinazione lineare finita di polinomi. -/
+private lemma natDegree_sum_C_mul_le {s : Finset ℕ} {coeff : ℕ → ℝ} {qs : ℕ → ℝ[X]} {D : ℕ}
+    (hdeg : ∀ i ∈ s, (qs i).natDegree ≤ D) :
+    (∑ i ∈ s, C (coeff i) * qs i).natDegree ≤ D := by
+  classical
+  refine le_trans (Polynomial.natDegree_sum_le s _) ?_
+  rw [Finset.fold_max_le]
+  refine ⟨Nat.zero_le _, fun i hi => ?_⟩
+  exact le_trans (Polynomial.natDegree_C_mul_le _ _) (hdeg i hi)
+
+/-- Riduzione generale da una famiglia di soluzioni per ogni monomio `X^d` (con `deg q ≤ d`)
+a una soluzione per qualsiasi polinomio `P : ℝ[X]` con `deg q ≤ deg P`. -/
 private lemma lift_monomials_to_poly {a b c γ : ℝ} (μ : ℕ)
-    (hmon : ∀ d : ℕ, ∃ q : ℝ[X], opCaratt a b c γ (X ^ μ * q) = X ^ d)
+    (hmon : ∀ d : ℕ, ∃ q : ℝ[X], q.natDegree ≤ d ∧ opCaratt a b c γ (X ^ μ * q) = X ^ d)
     (P : ℝ[X]) :
-    ∃ q : ℝ[X], opCaratt a b c γ (X ^ μ * q) = P := by
-  choose qs hqs using hmon
+    ∃ q : ℝ[X], q.natDegree ≤ P.natDegree ∧ opCaratt a b c γ (X ^ μ * q) = P := by
+  choose qs hdeg hqs using hmon
   let q : ℝ[X] := ∑ i ∈ Finset.range (P.natDegree + 1), C (P.coeff i) * qs i
-  refine ⟨q, ?_⟩
-  have hmul : X ^ μ * q = ∑ i ∈ Finset.range (P.natDegree + 1), C (P.coeff i) * (X ^ μ * qs i) := by
-    simp only [q, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => by ring
-  rw [hmul, opCaratt_sum]
-  calc ∑ i ∈ Finset.range (P.natDegree + 1), opCaratt a b c γ (C (P.coeff i) * (X ^ μ * qs i))
-      = ∑ i ∈ Finset.range (P.natDegree + 1), C (P.coeff i) * X ^ i := by
-        refine Finset.sum_congr rfl fun i _ => by rw [opCaratt_smul, hqs]
-    _ = P := (eq_sum_range_of_coeff_zero fun i hi => P.coeff_eq_zero_of_natDegree_lt (by omega)).symm
+  refine ⟨q, ?_, ?_⟩
+  · exact natDegree_sum_C_mul_le fun i hi =>
+      le_trans (hdeg i) (by have := Finset.mem_range.mp hi; omega)
+  · have hmul : X ^ μ * q = ∑ i ∈ Finset.range (P.natDegree + 1), C (P.coeff i) * (X ^ μ * qs i) := by
+      simp only [q, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => by ring
+    rw [hmul, opCaratt_sum]
+    calc ∑ i ∈ Finset.range (P.natDegree + 1), opCaratt a b c γ (C (P.coeff i) * (X ^ μ * qs i))
+        = ∑ i ∈ Finset.range (P.natDegree + 1), C (P.coeff i) * X ^ i := by
+          refine Finset.sum_congr rfl fun i _ => by rw [opCaratt_smul, hqs]
+      _ = P := (eq_sum_range_of_coeff_zero fun i hi => P.coeff_eq_zero_of_natDegree_lt (by omega)).symm
 
 /-- Coefficiente `i`-esimo della derivata `k`-esima di `X^n` quando `n ≤ i` si annulla per `k ≥ 1`. -/
 private lemma coeff_deriv_X_pow_ge (n i : ℕ) (hi : n ≤ i) :
@@ -149,14 +168,15 @@ private lemma coeff_deriv2_X_pow_ge (n i : ℕ) (hi : n ≤ i) :
     rw [derivative_X_pow, derivative_C_mul, Nat.add_sub_cancel]
     rw [coeff_C_mul, coeff_deriv_X_pow_ge m i (by omega), mul_zero]
 
-/-- Teorema di suriettività per l'operatore caratteristico nei 3 casi `μ = 0, 1, 2`. -/
+/-- Teorema di suriettività per l'operatore caratteristico nei 3 casi `μ = 0, 1, 2`,
+con controllo ottimale del grado `q.natDegree ≤ P.natDegree`. -/
 theorem esiste_polinomio_forzata {a b c γ : ℝ} (ha : a ≠ 0) (P : ℝ[X]) :
     ((a * γ ^ 2 + b * γ + c ≠ 0) →
-      ∃ q : ℝ[X], opCaratt a b c γ (X ^ 0 * q) = P) ∧
+      ∃ q : ℝ[X], q.natDegree ≤ P.natDegree ∧ opCaratt a b c γ (X ^ 0 * q) = P) ∧
     ((a * γ ^ 2 + b * γ + c = 0) → (2 * a * γ + b ≠ 0) →
-      ∃ q : ℝ[X], opCaratt a b c γ (X ^ 1 * q) = P) ∧
+      ∃ q : ℝ[X], q.natDegree ≤ P.natDegree ∧ opCaratt a b c γ (X ^ 1 * q) = P) ∧
     ((a * γ ^ 2 + b * γ + c = 0) → (2 * a * γ + b = 0) →
-      ∃ q : ℝ[X], opCaratt a b c γ (X ^ 2 * q) = P) := by
+      ∃ q : ℝ[X], q.natDegree ≤ P.natDegree ∧ opCaratt a b c γ (X ^ 2 * q) = P) := by
   refine ⟨?_, ?_, ?_⟩
   · -- Caso μ = 0: α = aγ² + bγ + c ≠ 0
     intro hα
@@ -174,22 +194,27 @@ theorem esiste_polinomio_forzata {a b c γ : ℝ} (ha : a ≠ 0) (P : ℝ[X]) :
         · field_simp; ring
         · ring
       have hR_eq := eq_sum_range_of_coeff_zero hR_zero
-      have hterm : ∀ i : ℕ, ∃ qi : ℝ[X], i < d → opCaratt a b c γ qi = X ^ i := by
+      have hterm : ∀ i : ℕ, ∃ qi : ℝ[X], i < d → qi.natDegree ≤ i ∧ opCaratt a b c γ qi = X ^ i := by
         intro i
         by_cases hi : i < d
-        · obtain ⟨qi, hqi⟩ := ih i hi
-          exact ⟨qi, fun _ => by simpa using hqi⟩
+        · obtain ⟨qi, hdeg, hqi⟩ := ih i hi
+          exact ⟨qi, fun _ => ⟨hdeg, by simpa using hqi⟩⟩
         · exact ⟨0, fun h => absurd h hi⟩
       choose qs hqs using hterm
       let qR : ℝ[X] := ∑ i ∈ Finset.range d, C (R.coeff i) * qs i
+      have hqR_deg : qR.natDegree ≤ d :=
+        natDegree_sum_C_mul_le fun i hi =>
+          le_trans (hqs i (Finset.mem_range.mp hi)).1 (le_of_lt (Finset.mem_range.mp hi))
       have hqR : opCaratt a b c γ qR = R := by
         rw [opCaratt_sum]
         conv_rhs => rw [hR_eq]
         refine Finset.sum_congr rfl fun i hi => by
-          rw [opCaratt_smul, hqs i (Finset.mem_range.mp hi)]
-      refine ⟨C α⁻¹ * X ^ d + qR, ?_⟩
-      simp only [pow_zero, one_mul, opCaratt_add, opCaratt_smul, hqR, R]
-      ring
+          rw [opCaratt_smul, (hqs i (Finset.mem_range.mp hi)).2]
+      refine ⟨C α⁻¹ * X ^ d + qR, ?_, ?_⟩
+      · exact Polynomial.natDegree_add_le_of_degree_le
+          (le_trans (Polynomial.natDegree_C_mul_le _ _) (by simp)) hqR_deg
+      · simp only [pow_zero, one_mul, opCaratt_add, opCaratt_smul, hqR, R]
+        ring
   · -- Caso μ = 1: α = 0, β = 2aγ + b ≠ 0
     intro hα hβ
     refine lift_monomials_to_poly 1 (fun d => ?_) P
@@ -211,14 +236,18 @@ theorem esiste_polinomio_forzata {a b c γ : ℝ} (ha : a ≠ 0) (P : ℝ[X]) :
         · simp only [lead]; field_simp; ring
         · ring
       have hR_eq := eq_sum_range_of_coeff_zero hR_zero
-      have hterm : ∀ i : ℕ, ∃ qi : ℝ[X], i < d → opCaratt a b c γ (X ^ 1 * qi) = X ^ i := by
+      have hterm : ∀ i : ℕ, ∃ qi : ℝ[X],
+          i < d → qi.natDegree ≤ i ∧ opCaratt a b c γ (X ^ 1 * qi) = X ^ i := by
         intro i
         by_cases hi : i < d
-        · obtain ⟨qi, hqi⟩ := ih i hi
-          exact ⟨qi, fun _ => hqi⟩
+        · obtain ⟨qi, hdeg, hqi⟩ := ih i hi
+          exact ⟨qi, fun _ => ⟨hdeg, hqi⟩⟩
         · exact ⟨0, fun h => absurd h hi⟩
       choose qs hqs using hterm
       let qR : ℝ[X] := ∑ i ∈ Finset.range d, C (R.coeff i) * qs i
+      have hqR_deg : qR.natDegree ≤ d :=
+        natDegree_sum_C_mul_le fun i hi =>
+          le_trans (hqs i (Finset.mem_range.mp hi)).1 (le_of_lt (Finset.mem_range.mp hi))
       have hqR : opCaratt a b c γ (X ^ 1 * qR) = R := by
         have hmul : X ^ 1 * qR = ∑ i ∈ Finset.range d, C (R.coeff i) * (X ^ 1 * qs i) := by
           simp only [qR, Finset.mul_sum]
@@ -226,17 +255,19 @@ theorem esiste_polinomio_forzata {a b c γ : ℝ} (ha : a ≠ 0) (P : ℝ[X]) :
         rw [hmul, opCaratt_sum]
         conv_rhs => rw [hR_eq]
         refine Finset.sum_congr rfl fun i hi => by
-          rw [opCaratt_smul, hqs i (Finset.mem_range.mp hi)]
-      refine ⟨C lead⁻¹ * X ^ d + qR, ?_⟩
-      have hmul : X ^ 1 * (C lead⁻¹ * X ^ d + qR) = C lead⁻¹ * X ^ (d + 1) + X ^ 1 * qR := by ring
-      rw [hmul, opCaratt_add, opCaratt_smul, hqR]
-      simp only [R]; ring
+          rw [opCaratt_smul, (hqs i (Finset.mem_range.mp hi)).2]
+      refine ⟨C lead⁻¹ * X ^ d + qR, ?_, ?_⟩
+      · exact Polynomial.natDegree_add_le_of_degree_le
+          (le_trans (Polynomial.natDegree_C_mul_le _ _) (by simp)) hqR_deg
+      · have hmul : X ^ 1 * (C lead⁻¹ * X ^ d + qR) = C lead⁻¹ * X ^ (d + 1) + X ^ 1 * qR := by ring
+        rw [hmul, opCaratt_add, opCaratt_smul, hqR]
+        simp only [R]; ring
   · -- Caso μ = 2: α = 0, β = 0 ⇒ L_γ(u) = a u''!
     intro hα hβ
     refine lift_monomials_to_poly 2 (fun d => ?_) P
     set lead : ℝ := a * ((d + 2 : ℕ) : ℝ) * ((d + 1 : ℕ) : ℝ)
     have hlead : lead ≠ 0 := mul_ne_zero (mul_ne_zero ha (by positivity)) (by positivity)
-    refine ⟨C lead⁻¹ * X ^ d, ?_⟩
+    refine ⟨C lead⁻¹ * X ^ d, le_trans (Polynomial.natDegree_C_mul_le _ _) (by simp), ?_⟩
     have hmul : X ^ 2 * (C lead⁻¹ * X ^ d) = C lead⁻¹ * X ^ (d + 2) := by ring
     rw [hmul, opCaratt_smul]
     simp only [opCaratt, hα, hβ, C_0, zero_mul, add_zero, derivative_X_pow, derivative_C_mul]
@@ -246,13 +277,15 @@ theorem esiste_polinomio_forzata {a b c γ : ℝ} (ha : a ≠ 0) (P : ℝ[X]) :
     rw [← mul_assoc, ← C_mul, inv_mul_cancel₀ hlead, C_1, one_mul]
 
 /-- **Teorema principale delle soluzioni forzate**:
-per ogni `a ≠ 0`, `b, c, γ : ℝ` e ogni polinomio `P : ℝ[X]`, scegliendo `μ ∈ {0, 1, 2}`
-come molteplicità di `γ` radice di `a r² + b r + c`, esiste `q : ℝ[X]` tale che
+per ogni `a ≠ 0`, `b, c, γ : ℝ` e ogni polinomio `P : ℝ[X]`, posto
+`μ = molteplicitaCaratt a b c γ ∈ {0, 1, 2}` (molteplicità di `γ` come radice di `a r² + b r + c`),
+esiste un polinomio `q : ℝ[X]` di grado `q.natDegree ≤ P.natDegree` tale che
 `y_p(x) = x^μ * q(x) * e^(γx)` risolve `a y_p''(x) + b y_p'(x) + c y_p(x) = P(x) * e^(γx)`
 per ogni `x : ℝ`. -/
 theorem esiste_soluzione_forzata {a b c γ : ℝ} (ha : a ≠ 0) (P : ℝ[X]) :
-    ∃ (μ : ℕ) (q : ℝ[X]),
-      μ ≤ 2 ∧
+    let μ := molteplicitaCaratt a b c γ
+    ∃ q : ℝ[X],
+      q.natDegree ≤ P.natDegree ∧
       (∀ x : ℝ,
         let yp : ℝ → ℝ := fun t => t ^ μ * q.eval t * Real.exp (γ * t)
         let yp' : ℝ → ℝ := fun t =>
@@ -260,22 +293,29 @@ theorem esiste_soluzione_forzata {a b c γ : ℝ} (ha : a ≠ 0) (P : ℝ[X]) :
         HasDerivAt yp (yp' x) x ∧
         HasDerivAt yp'
           ((P.eval x * Real.exp (γ * x) - b * yp' x - c * yp x) / a) x) := by
+  dsimp only
   obtain ⟨h0, h1, h2⟩ := esiste_polinomio_forzata (b := b) (c := c) (γ := γ) ha P
   by_cases hα : a * γ ^ 2 + b * γ + c = 0
   · by_cases hβ : 2 * a * γ + b = 0
-    · obtain ⟨q, hq⟩ := h2 hα hβ
-      refine ⟨2, q, by omega, fun x => ?_⟩
+    · obtain ⟨q, hdeg, hq⟩ := h2 hα hβ
+      have hμ : molteplicitaCaratt a b c γ = 2 := by simp [molteplicitaCaratt, hα, hβ]
+      refine ⟨q, hdeg, fun x => ?_⟩
+      rw [hμ]
       have he := operatore_esponenziale (b := b) (c := c) (γ := γ) ha (X ^ 2 * q) x
       simpa [hq, mul_assoc] using he
-    · obtain ⟨q, hq⟩ := h1 hα hβ
-      refine ⟨1, q, by omega, fun x => ?_⟩
+    · obtain ⟨q, hdeg, hq⟩ := h1 hα hβ
+      have hμ : molteplicitaCaratt a b c γ = 1 := by simp [molteplicitaCaratt, hα, hβ]
+      refine ⟨q, hdeg, fun x => ?_⟩
+      rw [hμ]
       have he := operatore_esponenziale (b := b) (c := c) (γ := γ) ha (X ^ 1 * q) x
       rw [show (X ^ 1 * q) = X * q by ring] at he hq
       have hq' : opCaratt a b c γ (X * q) = P := hq
       rw [hq'] at he
       simpa [mul_assoc] using he
-  · obtain ⟨q, hq⟩ := h0 hα
-    refine ⟨0, q, by omega, fun x => ?_⟩
+  · obtain ⟨q, hdeg, hq⟩ := h0 hα
+    have hμ : molteplicitaCaratt a b c γ = 0 := by simp [molteplicitaCaratt, hα]
+    refine ⟨q, hdeg, fun x => ?_⟩
+    rw [hμ]
     have he := operatore_esponenziale (b := b) (c := c) (γ := γ) ha (X ^ 0 * q) x
     rw [show (X ^ 0 * q) = q by ring] at he hq
     rw [hq] at he

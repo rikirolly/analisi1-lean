@@ -91,12 +91,12 @@ private lemma abs_sub_le_of_deriv_lt {g : ℝ → ℝ} {a b M : ℝ} (hab : a �
     simp only [h] at this; linarith
   exact abs_le.mpr ⟨hlow, hup⟩
 
-/-- Formula di Taylor–Peano: se `f` è derivabile `n` volte in `x₀` (con `f, ..., f^{(n-1)}`
-derivabili in un intorno di `x₀`), allora
-`(f x - taylorPeano f n x₀ x) / (x - x₀)^n → 0` per `x → x₀`. -/
+/-- Formula di Taylor–Peano (con ipotesi classiche minime): se `f, f', ..., f^{(n-2)}` sono
+derivabili in un intorno di `x₀` e `f^{(n-1)}` è derivabile in `x₀` (cioè esiste `f^{(n)}(x₀)`),
+allora `(f x - taylorPeano f n x₀ x) / (x - x₀)^n → 0` per `x → x₀`. -/
 theorem taylor_peano : ∀ (n : ℕ) {f : ℝ → ℝ} {x₀ : ℝ},
     1 ≤ n →
-    (∀ k : ℕ, k < n → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x) →
+    (∀ k : ℕ, k < n - 1 → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x) →
     DifferentiableAt ℝ (iteratedDeriv (n - 1) f) x₀ →
     Tendsto (fun x => (f x - taylorPeano f n x₀ x) / (x - x₀) ^ n)
       (nhdsWithin x₀ {x₀}ᶜ) (nhds 0)
@@ -119,15 +119,14 @@ theorem taylor_peano : ∀ (n : ℕ) {f : ℝ → ℝ} {x₀ : ℝ},
       iteratedDeriv_one, pow_one, Nat.factorial_one]
     field_simp
     ring
-  | n + 2, f, x₀, _, hloc, _ => by
-    have hloc' : ∀ k : ℕ, k < n + 1 → ∃ δ > 0, ∀ x, |x - x₀| < δ →
+  | n + 2, f, x₀, _, hloc, hlast => by
+    have hloc' : ∀ k : ℕ, k < (n + 1) - 1 → ∃ δ > 0, ∀ x, |x - x₀| < δ →
         DifferentiableAt ℝ (iteratedDeriv k (deriv f)) x := by
       intro k hk
       obtain ⟨δ, hδ, h⟩ := hloc (k + 1) (by omega)
       exact ⟨δ, hδ, fun x hx => by simpa [iteratedDeriv_succ'] using h x hx⟩
     have hlast' : DifferentiableAt ℝ (iteratedDeriv n (deriv f)) x₀ := by
-      obtain ⟨δ, hδ, h⟩ := hloc (n + 1) (by omega)
-      simpa [iteratedDeriv_succ'] using h x₀ (by simp [hδ])
+      simpa [iteratedDeriv_succ'] using hlast
     have ih := taylor_peano (n + 1) (f := deriv f) (x₀ := x₀) (by omega) hloc' hlast'
     obtain ⟨δ₀, hδ₀, hdiff0⟩ := hloc 0 (by omega)
     have hdiff_f : ∀ x, |x - x₀| < δ₀ → DifferentiableAt ℝ f x := fun x hx => by
@@ -228,7 +227,7 @@ private lemma taylorPeano_of_vanishing {f : ℝ → ℝ} {n : ℕ} {x₀ x : ℝ
 /-- Test della derivata `n`-esima (segno di `(f x - f x₀) / (x - x₀)^n`):
 tende a `f^{(n)}(x₀) / n!` per `x → x₀`. -/
 theorem limite_rapporto_taylor_vanishing {f : ℝ → ℝ} {n : ℕ} {x₀ : ℝ} (hn : 1 ≤ n)
-    (hloc : ∀ k : ℕ, k < n → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x)
+    (hloc : ∀ k : ℕ, k < n - 1 → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x)
     (hlast : DifferentiableAt ℝ (iteratedDeriv (n - 1) f) x₀)
     (hvanish : ∀ k : ℕ, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0) :
     Tendsto (fun x => (f x - f x₀) / (x - x₀) ^ n) (nhdsWithin x₀ {x₀}ᶜ)
@@ -245,7 +244,7 @@ theorem limite_rapporto_taylor_vanishing {f : ℝ → ℝ} {n : ℕ} {x₀ : ℝ
 
 /-- Test delle derivate successive — **caso `n` pari, `f^{(n)}(x₀) > 0`**: minimo locale stretto. -/
 theorem test_pari_minimo {f : ℝ → ℝ} {n : ℕ} {x₀ : ℝ} (hn : 1 ≤ n) (heven : Even n)
-    (hloc : ∀ k : ℕ, k < n → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x)
+    (hloc : ∀ k : ℕ, k < n - 1 → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x)
     (hlast : DifferentiableAt ℝ (iteratedDeriv (n - 1) f) x₀)
     (hvanish : ∀ k : ℕ, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0)
     (hpos : 0 < iteratedDeriv n f x₀) :
@@ -266,12 +265,12 @@ theorem test_pari_minimo {f : ℝ → ℝ} {n : ℕ} {x₀ : ℝ} (hn : 1 ≤ n)
 
 /-- Test delle derivate successive — **caso `n` pari, `f^{(n)}(x₀) < 0`**: massimo locale stretto. -/
 theorem test_pari_massimo {f : ℝ → ℝ} {n : ℕ} {x₀ : ℝ} (hn : 1 ≤ n) (heven : Even n)
-    (hloc : ∀ k : ℕ, k < n → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x)
+    (hloc : ∀ k : ℕ, k < n - 1 → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x)
     (hlast : DifferentiableAt ℝ (iteratedDeriv (n - 1) f) x₀)
     (hvanish : ∀ k : ℕ, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0)
     (hneg : iteratedDeriv n f x₀ < 0) :
     ∃ δ > 0, ∀ x : ℝ, x ≠ x₀ → |x - x₀| < δ → f x < f x₀ := by
-  have hloc' : ∀ k : ℕ, k < n → ∃ δ > 0, ∀ x, |x - x₀| < δ →
+  have hloc' : ∀ k : ℕ, k < n - 1 → ∃ δ > 0, ∀ x, |x - x₀| < δ →
       DifferentiableAt ℝ (iteratedDeriv k (-f)) x := by
     intro k hk
     obtain ⟨δ, hδ, h⟩ := hloc k hk
@@ -294,7 +293,7 @@ theorem test_pari_massimo {f : ℝ → ℝ} {n : ℕ} {x₀ : ℝ} (hn : 1 ≤ n
 /-- Test delle derivate successive — **caso `n` dispari, `f^{(n)}(x₀) > 0`**: crescente in `x₀`
 (se `n ≥ 3`, flesso a tangente orizzontale ascendente). -/
 theorem test_dispari_crescente {f : ℝ → ℝ} {n : ℕ} {x₀ : ℝ} (hn : 1 ≤ n) (hodd : Odd n)
-    (hloc : ∀ k : ℕ, k < n → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x)
+    (hloc : ∀ k : ℕ, k < n - 1 → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x)
     (hlast : DifferentiableAt ℝ (iteratedDeriv (n - 1) f) x₀)
     (hvanish : ∀ k : ℕ, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0)
     (hpos : 0 < iteratedDeriv n f x₀) :
@@ -320,13 +319,13 @@ theorem test_dispari_crescente {f : ℝ → ℝ} {n : ℕ} {x₀ : ℝ} (hn : 1 
 
 /-- Test delle derivate successive — **caso `n` dispari, `f^{(n)}(x₀) < 0`**: decrescente in `x₀`. -/
 theorem test_dispari_decrescente {f : ℝ → ℝ} {n : ℕ} {x₀ : ℝ} (hn : 1 ≤ n) (hodd : Odd n)
-    (hloc : ∀ k : ℕ, k < n → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x)
+    (hloc : ∀ k : ℕ, k < n - 1 → ∃ δ > 0, ∀ x, |x - x₀| < δ → DifferentiableAt ℝ (iteratedDeriv k f) x)
     (hlast : DifferentiableAt ℝ (iteratedDeriv (n - 1) f) x₀)
     (hvanish : ∀ k : ℕ, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0)
     (hneg : iteratedDeriv n f x₀ < 0) :
     ∃ δ > 0, ∀ x : ℝ, |x - x₀| < δ →
       (x < x₀ → f x₀ < f x) ∧ (x₀ < x → f x < f x₀) := by
-  have hloc' : ∀ k : ℕ, k < n → ∃ δ > 0, ∀ x, |x - x₀| < δ →
+  have hloc' : ∀ k : ℕ, k < n - 1 → ∃ δ > 0, ∀ x, |x - x₀| < δ →
       DifferentiableAt ℝ (iteratedDeriv k (-f)) x := by
     intro k hk
     obtain ⟨δ, hδ, h⟩ := hloc k hk

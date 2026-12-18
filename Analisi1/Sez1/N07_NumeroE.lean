@@ -24,7 +24,7 @@ noncomputable def eSeq (n : ℕ) : ℝ :=
 noncomputable def eUpper (n : ℕ) : ℝ :=
   (1 + 1 / ((n : ℝ) + 1)) ^ (n + 2)
 
-/-- `eSeq` è strettamente crescente (dimostrazione via `disuguaglianza_bernoulli`). -/
+/-- `eSeq` è crescente (dimostrazione via `disuguaglianza_bernoulli`). -/
 theorem eSeq_monotone : Monotone eSeq := by
   refine monotone_nat_of_le_succ fun n => ?_
   unfold eSeq

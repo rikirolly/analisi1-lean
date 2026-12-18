@@ -16,10 +16,11 @@ Formalizzazione completa e collegata in **Lean 4 (`v4.36.0`) + Mathlib (`v4.36.0
 - `docs/index.html` — Pagina HTML con grafo SVG cliccabile, catena delle dipendenze, dimostrazione LaTeX (vista KaTeX / sorgente `.tex`) e codice Lean 4 evidenziato
 - `docs/dimostrazioni.tex` — Documento LaTeX completo esportabile e compilabile con `pdflatex` / Overleaf
 
-## Dipendenze formali reali (38 archi, DAG puro)
+## Dipendenze formali reali (41 archi, DAG puro)
 
-Ogni `import` nei file `.lean` corrisponde a una chiamata effettiva di un teorema del modulo importato:
+Ogni `import` nei file `.lean` corrisponde esattamente a una chiamata diretta di un teorema del modulo importato (0 import inutilizzati e 0 chiamate dirette nascoste da import transitivi):
 - `N04_BernoulliLimiti` importa `N02_Archimede` (`proprieta_archimedea` per i limiti).
+- `N08_Weierstrass` importa `N01_Completezza` (`completezza_sup`) e `N06_BolzanoWeierstrass` (`bolzano_weierstrass`).
 - `N14_TappaBuchiTaylorLagrange` importa sia `N09_RolleFermat` (`teorema_rolle` per Taylor–Lagrange) sia `N10_Lagrange` (per il tappa-buchi).
 - `N16_CrescenteInX0` importa `N01_Completezza` (`completezza_sup`) e `N15_PermanenzaSegno`.
 - `N17_TaylorPeano` importa esplicitamente sia `N15_PermanenzaSegno` sia `N16_CrescenteInX0`.
@@ -27,6 +28,8 @@ Ogni `import` nei file `.lean` corrisponde a una chiamata effettiva di un teorem
 - `N20_MediaIntegrale` importa `N08_Weierstrass` e `N19_BolzanoValoriIntermedi`.
 - `N23_HeineCantor` importa `N06_BolzanoWeierstrass` (`bolzano_weierstrass`).
 - `N24_ContinuaIntegrabile` importa `N02_Archimede`, `N08_Weierstrass` e `N23_HeineCantor`.
+- `N26_PerPartiSostituzione` importa `N21_TFC` e `N22_TorricelliBarrow`.
+- `N27_TaylorRestoIntegrale` importa `N22_TorricelliBarrow` e `N26_PerPartiSostituzione`.
 - `N28_Wronskiano` importa `N11_MonotoniaDerivata` (`costante_di_deriv_zero`, `decrescente_di_deriv_nonpos`, `crescente_di_deriv_nonneg`).
 - `N29_Forzate` importa `N28_Wronskiano` (principio di sovrapposizione).
 - `N30_Picard` **non** dipende più da `N29_Forzate`: importa invece `N11_MonotoniaDerivata`, `N21_TFC` e `N22_TorricelliBarrow` (lemma di Grönwall e unicità bilatera di Picard–Lindelöf).

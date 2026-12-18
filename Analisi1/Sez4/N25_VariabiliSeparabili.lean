@@ -22,7 +22,6 @@ theorem variabili_separabili_implicita {a b y H A : ℝ → ℝ} {t₀ t : ℝ} 
     (ha_cont : ContinuousOn a (Icc t₀ t))
     (hA_cont : ContinuousOn A (Icc t₀ t))
     (hA_deriv : ∀ s ∈ Ioo t₀ t, HasDerivAt A (a s) s)
-    (hy_cont : ContinuousOn y (Icc t₀ t))
     (hy_deriv : ∀ s ∈ Ioo t₀ t, HasDerivAt y (a s * b (y s)) s)
     (hb_ne : ∀ s ∈ Ioo t₀ t, b (y s) ≠ 0)
     (hH_deriv : ∀ s ∈ Ioo t₀ t, HasDerivAt H (1 / b (y s)) (y s))
