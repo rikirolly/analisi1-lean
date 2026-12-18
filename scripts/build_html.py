@@ -399,7 +399,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Analisi 1 in Lean 4 — Mappa interattiva delle dimostrazioni</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -452,37 +452,48 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 }
 * { box-sizing: border-box; }
 html, body {
-  margin: 0; padding: 0; height: 100%;
+  margin: 0; padding: 0; height: 100%; overflow-x: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", system-ui, sans-serif;
   background: var(--bg); color: var(--text);
+  -webkit-text-size-adjust: 100%;
 }
 .app {
   display: grid;
   grid-template-rows: auto 1fr;
   height: 100vh;
+  height: 100dvh;
 }
 header {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
-  padding: 10px 18px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  padding: 10px 16px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
   background: var(--panel);
   border-bottom: 1px solid var(--border);
-  z-index: 10;
+  z-index: 20;
+}
+.header-top {
+  display: flex; align-items: center; gap: 10px;
+  flex: 1 1 auto; min-width: 0;
 }
 .brand {
   display: flex; flex-direction: column; gap: 1px;
-  margin-right: auto;
+  margin-right: auto; min-width: 0;
 }
 .brand h1 {
   margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .brand .sub {
   font-size: 12px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .stats-pill {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 10px; border-radius: 999px;
   background: #e6f6ec; color: #166534; border: 1px solid #86efac;
-  font-size: 12px; font-weight: 600;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
 }
 [data-theme="dark"] .stats-pill {
   background: #123120; color: #86efac; border-color: #22663c;
@@ -490,11 +501,15 @@ header {
 .controls {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
 }
+.mobile-filter-btn { display: none; }
+.mobile-tabbar { display: none; }
+.list-pane { display: none; }
+.mobile-back-btn { display: none; }
 input[type="search"] {
   padding: 6px 11px; border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--panel-alt); color: var(--text);
-  font-size: 13px; width: 210px; outline: none;
+  font-size: 13px; width: 205px; outline: none;
 }
 input[type="search"]:focus {
   border-color: var(--accent);
@@ -511,10 +526,26 @@ button.ctrl:hover, select:hover {
 button.ctrl.active {
   background: var(--accent); color: #fff; border-color: var(--accent);
 }
+button.ctrl.panel-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+}
+button.ctrl.panel-btn svg {
+  width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8;
+}
 main {
   display: grid;
   grid-template-columns: minmax(420px, 1.05fr) minmax(380px, 0.95fr);
   min-height: 0;
+  min-width: 0;
+}
+.app.panel-closed main {
+  grid-template-columns: 1fr;
+}
+.app.panel-closed .detail-pane {
+  display: none;
+}
+.app.panel-closed .graph-pane {
+  border-right: none;
 }
 .graph-pane {
   position: relative;
@@ -522,6 +553,8 @@ main {
   padding: 14px;
   background: var(--bg);
   border-right: 1px solid var(--border);
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
 }
 .graph-card {
   background: var(--panel);
@@ -529,16 +562,50 @@ main {
   border-radius: 14px;
   box-shadow: var(--shadow);
   padding: 12px;
-  min-width: 1000px;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.app.panel-closed .graph-card {
+  max-width: 1320px;
+}
+.graph-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  margin: 0 4px 8px 4px;
 }
 .legend {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
   font-size: 11.5px; color: var(--muted);
-  margin: 0 6px 8px 6px;
+  flex: 1 1 auto;
 }
 .legend-item { display: inline-flex; align-items: center; gap: 5px; }
 .dot { width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid; }
-svg#graph { display: block; width: 100%; height: auto; user-select: none; }
+.zoom-controls {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-left: auto;
+}
+.zoom-controls button {
+  padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt); color: var(--text);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  min-width: 30px;
+}
+.zoom-controls button:hover { border-color: var(--accent); }
+.zoom-label {
+  font-size: 11.5px; color: var(--muted); min-width: 40px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.graph-scroll {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 8px;
+}
+svg#graph {
+  display: block; width: 100%; height: auto; user-select: none;
+  max-width: none;
+  transform-origin: top left;
+}
 .section-label {
   font-size: 14px; font-weight: 700; fill: var(--muted);
   letter-spacing: -0.01em;
@@ -591,13 +658,27 @@ svg#graph { display: block; width: 100%; height: auto; user-select: none; }
   overflow: auto;
   padding: 18px 20px 28px;
   background: var(--panel);
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
 }
 .detail-header {
-  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px;
+  display: flex; align-items: flex-start; gap: 10px;
   margin-bottom: 10px;
 }
 .detail-header h2 {
-  margin: 0; font-size: 20px; line-height: 1.25; flex: 1 1 240px;
+  margin: 0; font-size: 20px; line-height: 1.25; flex: 1 1 auto; min-width: 0;
+}
+.close-panel-btn {
+  flex-shrink: 0;
+  width: 32px; height: 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt); color: var(--muted);
+  font-size: 16px; line-height: 1; cursor: pointer;
+}
+.close-panel-btn:hover {
+  border-color: var(--accent); color: var(--text);
 }
 .meta-row {
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
@@ -751,21 +832,172 @@ a.ctrl-link svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0;
   margin-right: 12px; user-select: none;
 }
 @media (max-width: 980px) {
-  main { grid-template-columns: 1fr; grid-template-rows: 48vh 1fr; }
-  .graph-pane { border-right: none; border-bottom: 1px solid var(--border); }
+  .app {
+    grid-template-rows: auto 1fr auto;
+  }
+  header {
+    padding: 8px 12px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    gap: 8px;
+  }
+  .brand h1 { font-size: 14.5px; }
+  .brand .sub { font-size: 11px; }
+  .stats-pill { display: none; }
+  .mobile-filter-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 10px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-alt); color: var(--text);
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mobile-filter-btn.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .controls {
+    display: none;
+    width: 100%;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+  .app.filters-open .controls {
+    display: flex;
+  }
+  input[type="search"] {
+    width: 100%;
+    font-size: 16px; /* evita auto-zoom su iOS Safari */
+    padding: 8px 12px;
+  }
+  select {
+    flex: 1 1 100%;
+    font-size: 15px;
+    padding: 8px 10px;
+  }
+  .controls button.ctrl, .controls a.ctrl-link {
+    font-size: 13px;
+    padding: 7px 11px;
+  }
+  button.ctrl.panel-btn { display: none; }
+  .close-panel-btn { display: none; }
+  .mobile-back-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-bottom: 10px;
+    padding: 7px 12px; border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--panel-alt); color: var(--text);
+    font-size: 13.5px; font-weight: 600; cursor: pointer;
+  }
+  main {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .app.panel-closed main { display: block; }
+  .graph-pane, .detail-pane, .list-pane {
+    display: none;
+    height: 100%;
+    width: 100%;
+    border-right: none;
+    border-bottom: none;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .app[data-view="map"] .graph-pane { display: block; padding: 8px; }
+  .app[data-view="list"] .list-pane { display: block; padding: 10px 12px 18px; background: var(--bg); }
+  .app[data-view="detail"] .detail-pane { display: block; padding: 12px 14px 22px; }
+  .graph-card {
+    padding: 8px;
+    border-radius: 12px;
+    max-width: none;
+  }
+  .graph-toolbar { margin: 0 2px 6px 2px; gap: 6px; }
+  .legend { gap: 6px 10px; font-size: 10.5px; }
+  .zoom-controls button { padding: 5px 10px; font-size: 13px; min-width: 34px; }
+  .detail-header h2 { font-size: 17.5px; }
   .dep-grid { grid-template-columns: 1fr; }
+  .proof-body { padding: 11px 12px; font-size: 14px; }
+  pre.lean { font-size: 11.5px; max-height: 55vh; }
+  .nav-foot { flex-direction: column; }
+  .nav-foot button.dep-btn { width: 100%; padding: 9px 11px; }
+  .list-section {
+    margin: 12px 0 6px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--muted);
+  }
+  .list-section:first-child { margin-top: 2px; }
+  .list-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 11px 12px; margin-bottom: 6px;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text);
+    text-align: left; cursor: pointer;
+    font-size: 14px;
+  }
+  .list-item.selected {
+    border-color: var(--accent); background: var(--accent-soft);
+  }
+  .list-item .li-id {
+    font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
+    flex-shrink: 0; border: 1.5px solid;
+  }
+  .list-item .li-body { flex: 1 1 auto; min-width: 0; }
+  .list-item .li-title { font-weight: 600; line-height: 1.25; }
+  .list-item .li-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .li-cat-blue { background: var(--blue-bg); border-color: var(--blue-bd); color: var(--blue-tx); }
+  .li-cat-green { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-tx); }
+  .li-cat-orange { background: var(--orange-bg); border-color: var(--orange-bd); color: var(--orange-tx); }
+  .li-cat-red { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
+  .li-cat-teal { background: var(--teal-bg); border-color: var(--teal-bd); color: var(--teal-tx); }
+  .li-cat-purple { background: var(--purple-bg); border-color: var(--purple-bd); color: var(--purple-tx); }
+  .mobile-tabbar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 5px 8px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+    gap: 6px;
+    z-index: 20;
+  }
+  .mobile-tabbar button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 6px 4px;
+    border-radius: 9px; border: 1px solid transparent;
+    background: transparent; color: var(--muted);
+    font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .mobile-tabbar button svg {
+    width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  }
+  .mobile-tabbar button.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--border);
+  }
 }
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app" data-view="map">
   <header>
-    <div class="brand">
-      <h1>Analisi 1 in Lean 4 — Mappa delle dimostrazioni</h1>
-      <span class="sub" id="subtitle">Caricamento...</span>
+    <div class="header-top">
+      <div class="brand">
+        <h1>Analisi 1 in Lean 4</h1>
+        <span class="sub" id="subtitle">Caricamento...</span>
+      </div>
+      <span class="stats-pill" id="verify-pill">✓ Verifica Lean 4</span>
+      <button class="mobile-filter-btn" id="mobileFilterBtn" aria-expanded="false">Filtri ▾</button>
+      <button class="ctrl panel-btn" id="togglePanelBtn" title="Nascondi o mostra il pannello laterale (scorciatoia: P)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+        <span id="togglePanelLabel">Nascondi pannello</span>
+      </button>
     </div>
-    <span class="stats-pill" id="verify-pill">✓ Verifica Lean 4</span>
-    <div class="controls">
+    <div class="controls" id="controlsBar">
       <input type="search" id="search" placeholder="Cerca teorema, lemma o file…">
       <select id="sezFilter">
         <option value="all">Tutte le sezioni (30)</option>
@@ -785,38 +1017,64 @@ a.ctrl-link svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0;
   </header>
 
   <main>
-    <section class="graph-pane">
+    <section class="graph-pane" id="graphPane">
       <div class="graph-card">
-        <div class="legend">
-          <span class="legend-item"><span class="dot" style="background:var(--blue-bg);border-color:var(--blue-bd)"></span>Fondamenti ℝ</span>
-          <span class="legend-item"><span class="dot" style="background:var(--green-bg);border-color:var(--green-bd)"></span>Successioni</span>
-          <span class="legend-item"><span class="dot" style="background:var(--orange-bg);border-color:var(--orange-bd)"></span>Continuità</span>
-          <span class="legend-item"><span class="dot" style="background:var(--red-bg);border-color:var(--red-bd)"></span>Derivate</span>
-          <span class="legend-item"><span class="dot" style="background:var(--teal-bg);border-color:var(--teal-bd)"></span>Integrali</span>
-          <span class="legend-item"><span class="dot" style="background:var(--purple-bg);border-color:var(--purple-bd)"></span>EDO</span>
-          <span style="margin-left:auto">Clicca un nodo per aprire la dimostrazione Lean</span>
+        <div class="graph-toolbar">
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:var(--blue-bg);border-color:var(--blue-bd)"></span>Fondamenti ℝ</span>
+            <span class="legend-item"><span class="dot" style="background:var(--green-bg);border-color:var(--green-bd)"></span>Successioni</span>
+            <span class="legend-item"><span class="dot" style="background:var(--orange-bg);border-color:var(--orange-bd)"></span>Continuità</span>
+            <span class="legend-item"><span class="dot" style="background:var(--red-bg);border-color:var(--red-bd)"></span>Derivate</span>
+            <span class="legend-item"><span class="dot" style="background:var(--teal-bg);border-color:var(--teal-bd)"></span>Integrali</span>
+            <span class="legend-item"><span class="dot" style="background:var(--purple-bg);border-color:var(--purple-bd)"></span>EDO</span>
+          </div>
+          <div class="zoom-controls" aria-label="Zoom mappa">
+            <button id="zoomOutBtn" title="Riduci zoom">−</button>
+            <span class="zoom-label" id="zoomLabel">100%</span>
+            <button id="zoomInBtn" title="Aumenta zoom">+</button>
+            <button id="zoomFitBtn" title="Adatta la mappa allo schermo">Adatta</button>
+          </div>
         </div>
-        <svg id="graph" viewBox="0 0 1055 992" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-              <path d="M0,1.2 L8.5,5 L0,8.8 L1.9,5 Z" fill="var(--edge)"/>
-            </marker>
-            <marker id="arr-up" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-              <path d="M0,1.2 L8.5,5 L0,8.8 L1.9,5 Z" fill="var(--edge-hi)"/>
-            </marker>
-            <marker id="arr-down" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-              <path d="M0,1.2 L8.5,5 L0,8.8 L1.9,5 Z" fill="var(--edge-down)"/>
-            </marker>
-          </defs>
-          <g id="layer-sections"></g>
-          <g id="layer-edges"></g>
-          <g id="layer-nodes"></g>
-        </svg>
+        <div class="graph-scroll" id="graphScroll">
+          <svg id="graph" viewBox="0 0 1055 992" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M0,1.2 L8.5,5 L0,8.8 L1.9,5 Z" fill="var(--edge)"/>
+              </marker>
+              <marker id="arr-up" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M0,1.2 L8.5,5 L0,8.8 L1.9,5 Z" fill="var(--edge-hi)"/>
+              </marker>
+              <marker id="arr-down" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M0,1.2 L8.5,5 L0,8.8 L1.9,5 Z" fill="var(--edge-down)"/>
+              </marker>
+            </defs>
+            <g id="layer-sections"></g>
+            <g id="layer-edges"></g>
+            <g id="layer-nodes"></g>
+          </svg>
+        </div>
       </div>
     </section>
 
+    <section class="list-pane" id="listPane" aria-label="Elenco teoremi"></section>
+
     <aside class="detail-pane" id="detail"></aside>
   </main>
+
+  <nav class="mobile-tabbar" aria-label="Navigazione">
+    <button id="tabMap" class="active" data-view="map">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="5" rx="1"/><rect x="14" y="4" width="7" height="5" rx="1"/><rect x="8.5" y="15" width="7" height="5" rx="1"/><path d="M6.5 9v3h11V9M12 12v3"/></svg>
+      <span>Mappa</span>
+    </button>
+    <button id="tabList" data-view="list">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+      <span>Elenco (30)</span>
+    </button>
+    <button id="tabDetail" data-view="detail">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><polyline points="15 3 15 7 19 7"/><line x1="9" y1="13" x2="16" y2="13"/><line x1="9" y1="17" x2="14" y2="17"/></svg>
+      <span>Dimostrazione</span>
+    </button>
+  </nav>
 </div>
 
 <script>
@@ -835,6 +1093,113 @@ let showExtra = false;
 let proofMode = "rendered"; // rendered | source
 let searchTerm = "";
 let sezFilter = "all";
+let panelOpen = true;
+let mobileView = "map"; // map | list | detail
+let zoomScale = 1.0;
+
+const appEl = document.getElementById("app");
+const isMobile = () => window.matchMedia("(max-width: 980px)").matches;
+
+function setPanelOpen(open) {
+  panelOpen = open;
+  appEl.classList.toggle("panel-closed", !open);
+  const lbl = document.getElementById("togglePanelLabel");
+  if (lbl) lbl.textContent = open ? "Nascondi pannello" : "Mostra pannello";
+}
+
+function setMobileView(view) {
+  mobileView = view;
+  appEl.setAttribute("data-view", view);
+  document.querySelectorAll(".mobile-tabbar button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === view);
+  });
+  if (view === "detail") {
+    document.getElementById("detail").scrollTop = 0;
+  } else if (view === "list") {
+    renderList();
+  }
+}
+
+function applyZoom(scale) {
+  zoomScale = Math.max(0.75, Math.min(2.6, Math.round(scale * 100) / 100));
+  const svg = document.getElementById("graph");
+  if (zoomScale === 1) {
+    svg.style.width = "100%";
+  } else {
+    svg.style.width = `${Math.round(zoomScale * 100)}%`;
+  }
+  document.getElementById("zoomLabel").textContent = `${Math.round(zoomScale * 100)}%`;
+}
+
+// Tema iniziale (localStorage o preferenza sistema)
+(function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem("analisi1-theme"); } catch (_) {}
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = saved ? saved === "dark" : prefersDark;
+  if (dark) {
+    document.documentElement.setAttribute("data-theme", "dark");
+    document.getElementById("themeBtn").textContent = "Tema chiaro";
+  }
+})();
+
+function selectNode(id, openDetail = true) {
+  selectedId = id;
+  highlightMode = "direct";
+  if (openDetail) {
+    if (isMobile()) {
+      setMobileView("detail");
+    } else if (!panelOpen) {
+      setPanelOpen(true);
+    }
+  }
+  renderGraph();
+  renderList();
+  renderDetail();
+}
+
+function matchesFilters(n) {
+  const sezOk = sezFilter === "all" || String(n.sez) === sezFilter;
+  const q = searchTerm.trim().toLowerCase();
+  if (!q) return sezOk;
+  const hay = (n.id + " " + n.title + " " + n.statement + " " + n.file + " " +
+    n.decls.map(d => d.name).join(" ")).toLowerCase();
+  return sezOk && hay.includes(q);
+}
+
+function renderList() {
+  const lp = document.getElementById("listPane");
+  if (!lp) return;
+  const items = DATA.nodes.filter(matchesFilters);
+  if (!items.length) {
+    lp.innerHTML = `<div class="block"><p>Nessun teorema trovato per «${escapeHtml(searchTerm)}».</p></div>`;
+    return;
+  }
+  let html = "";
+  let curSec = 0;
+  for (const n of items) {
+    if (n.sez !== curSec) {
+      curSec = n.sez;
+      const secObj = DATA.sections.find(s => s.id === curSec);
+      html += `<div class="list-section">${escapeHtml(secObj ? secObj.label : "Sezione " + curSec)}</div>`;
+    }
+    const sel = n.id === selectedId ? " selected" : "";
+    const upCnt = parents[n.id].length;
+    const downCnt = children[n.id].length;
+    html += `
+      <button class="list-item${sel}" data-id="${n.id}">
+        <span class="li-id li-cat-${n.cat}">${n.id}</span>
+        <span class="li-body">
+          <div class="li-title">${escapeHtml(n.title)}</div>
+          <div class="li-sub">← ${upCnt} dip. · ${downCnt} cons. → · ${n.lineCount} righe</div>
+        </span>
+      </button>`;
+  }
+  lp.innerHTML = html;
+  lp.querySelectorAll(".list-item").forEach(btn => {
+    btn.addEventListener("click", () => selectNode(btn.dataset.id, true));
+  });
+}
 
 document.getElementById("subtitle").textContent =
   `${DATA.stats.nodeCount} moduli · ${DATA.stats.edgeCount} archi Lean reali · ${DATA.stats.theoremCount} teoremi/lemmi · ${DATA.stats.lineCount} righe · Mathlib ${DATA.stats.mathlibVersion}`;
@@ -1004,10 +1369,7 @@ function renderGraph() {
       });
     }
     g.addEventListener("click", () => {
-      selectedId = n.id;
-      highlightMode = "direct";
-      renderGraph();
-      renderDetail();
+      selectNode(n.id, true);
     });
   }
 }
@@ -1169,8 +1531,10 @@ function renderDetail() {
   ).join("");
 
   pane.innerHTML = `
+    <button class="mobile-back-btn" id="mobileBackBtn">← Torna alla mappa</button>
     <div class="detail-header">
       <h2>${n.id} · ${escapeHtml(n.title)}</h2>
+      <button class="close-panel-btn" id="closePanelBtn" title="Chiudi pannello e guarda la mappa a tutto schermo (Esc)" aria-label="Chiudi pannello">✕</button>
     </div>
     <div class="meta-row">
       <span class="chip ok">✓ Compilato · 0 sorry</span>
@@ -1235,14 +1599,18 @@ function renderDetail() {
 
   pane.querySelectorAll("[data-jump]").forEach(btn => {
     btn.addEventListener("click", () => {
-      selectedId = btn.dataset.jump;
-      highlightMode = "direct";
-      renderGraph();
-      renderDetail();
-      const target = document.querySelector(`.node-g[data-id="${selectedId}"]`);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      selectNode(btn.dataset.jump, true);
+      if (!isMobile()) {
+        const target = document.querySelector(`.node-g[data-id="${selectedId}"]`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      }
     });
   });
+
+  const backBtn = document.getElementById("mobileBackBtn");
+  if (backBtn) backBtn.onclick = () => setMobileView("map");
+  const closeBtn = document.getElementById("closePanelBtn");
+  if (closeBtn) closeBtn.onclick = () => setPanelOpen(false);
 
   document.getElementById("btnAnc").onclick = () => { highlightMode = "ancestors"; renderGraph(); renderDetail(); };
   document.getElementById("btnDesc").onclick = () => { highlightMode = "descendants"; renderGraph(); renderDetail(); };
@@ -1274,10 +1642,12 @@ function renderDetail() {
 document.getElementById("search").addEventListener("input", e => {
   searchTerm = e.target.value;
   renderGraph();
+  renderList();
 });
 document.getElementById("sezFilter").addEventListener("change", e => {
   sezFilter = e.target.value;
   renderGraph();
+  renderList();
 });
 document.getElementById("toggleExtra").addEventListener("click", e => {
   showExtra = !showExtra;
@@ -1289,9 +1659,42 @@ document.getElementById("themeBtn").addEventListener("click", e => {
   const dark = document.documentElement.getAttribute("data-theme") === "dark";
   document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
   e.target.textContent = dark ? "Tema scuro" : "Tema chiaro";
+  try { localStorage.setItem("analisi1-theme", dark ? "light" : "dark"); } catch (_) {}
+});
+document.getElementById("togglePanelBtn").addEventListener("click", () => {
+  setPanelOpen(!panelOpen);
+});
+document.getElementById("mobileFilterBtn").addEventListener("click", e => {
+  const open = appEl.classList.toggle("filters-open");
+  e.currentTarget.classList.toggle("active", open);
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+  e.currentTarget.textContent = open ? "Filtri ▴" : "Filtri ▾";
+});
+document.querySelectorAll(".mobile-tabbar button").forEach(btn => {
+  btn.addEventListener("click", () => setMobileView(btn.dataset.view));
+});
+document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(zoomScale + 0.25));
+document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(zoomScale - 0.25));
+document.getElementById("zoomFitBtn").addEventListener("click", () => {
+  applyZoom(1);
+  const sc = document.getElementById("graphScroll");
+  if (sc) { sc.scrollLeft = 0; sc.scrollTop = 0; }
+});
+document.addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "Escape") {
+    if (isMobile()) {
+      if (mobileView === "detail") setMobileView("map");
+    } else if (panelOpen) {
+      setPanelOpen(false);
+    }
+  } else if ((e.key === "p" || e.key === "P") && !isMobile()) {
+    setPanelOpen(!panelOpen);
+  }
 });
 
 renderGraph();
+renderList();
 renderDetail();
 window.addEventListener("load", () => {
   applyKatex(document.getElementById("stmtBlock"));
