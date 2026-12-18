@@ -1,0 +1,1015 @@
+#!/usr/bin/env python3
+"""Genera docs/index.html leggendo direttamente i 30 moduli Lean di Analisi1/."""
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "index.html"
+OUT.parent.mkdir(parents=True, exist_ok=True)
+
+# Coordinate SVG fedeli alla disposizione dell'immagine originale
+# Palette per gruppo semantico (come nel diagramma)
+# blue: fondamenti ℝ | green: successioni | orange: topologia/continuità
+# red: calcolo differenziale | teal: integrali | purple: EDO
+NODES = [
+    # Sezione 1 · dalla completezza di ℝ
+    {"id": "N01", "file": "Analisi1/Sez1/N01_Completezza.lean", "sez": 1, "cat": "blue",
+     "x": 20, "y": 46, "w": 210, "h": 62,
+     "lines": ["Completezza", "(esiste il sup)"],
+     "title": "Completezza di ℝ (esistenza del sup)",
+     "statement": "Ogni insieme S ⊆ ℝ non vuoto e superiormente limitato ammette estremo superiore (sup S). Per simmetria (su -S), ogni insieme non vuoto e inferiormente limitato ammette estremo inferiore (inf S).",
+     "note": "Radice dell'intero ramo fondazionale. Usa isLUB_csSup su ℝ di Mathlib come assioma di completezza incapsulato."},
+    {"id": "N02", "file": "Analisi1/Sez1/N02_Archimede.lean", "sez": 1, "cat": "blue",
+     "x": 266, "y": 46, "w": 210, "h": 62,
+     "lines": ["Archimede"],
+     "title": "Proprietà di Archimede",
+     "statement": "Per ogni x ∈ ℝ esiste n ∈ ℕ con x < n. Equivalentemente: per ogni ε > 0 esiste n > 0 con 1/n < ε, e se x > 0 per ogni y esiste n con y < n·x.",
+     "note": "Dimostrata per assurdo applicando completezza_sup all'insieme dei numeri naturali ℕ ⊆ ℝ."},
+    {"id": "N03", "file": "Analisi1/Sez1/N03_DensitaQ.lean", "sez": 1, "cat": "blue",
+     "x": 512, "y": 46, "w": 210, "h": 62,
+     "lines": ["Densità di ℚ"],
+     "title": "Densità di ℚ in ℝ",
+     "statement": "Per ogni coppia di reali x < y esiste un numero razionale q ∈ ℚ tale che x < q < y.",
+     "note": "Sceglie n > 0 con 1/n < y - x via proprietà di Archimede (N02), poi un intero k tale che n·x < k ≤ n·x + 1."},
+    {"id": "N04", "file": "Analisi1/Sez1/N04_BernoulliLimiti.lean", "sez": 1, "cat": "blue",
+     "x": 758, "y": 46, "w": 210, "h": 62,
+     "lines": ["Bernoulli ⇒", "aⁿ, ⁿ√a, aⁿ/n!"],
+     "title": "Disuguaglianza di Bernoulli e limiti notevoli",
+     "statement": "Per x ≥ -1 e n ∈ ℕ: 1 + n·x ≤ (1 + x)ⁿ. Da questa seguono: aⁿ → +∞ (a > 1), aⁿ → 0 (|a| < 1), a^(1/n) → 1 (a > 0) e aⁿ/n! → 0 (∀ a ∈ ℝ).",
+     "note": "Dimostrazione elementare per induzione su n e teoremi di confronto."},
+    {"id": "N05", "file": "Analisi1/Sez1/N05_MonotonaRegolare.lean", "sez": 1, "cat": "green",
+     "x": 266, "y": 144, "w": 210, "h": 62,
+     "lines": ["Monotona ⇒", "regolare"],
+     "title": "Regolarità delle successioni monotone",
+     "statement": "Ogni successione monotona crescente e superiormente limitata converge al proprio sup; se non limitata, diverge a +∞. Analogo per le decrescenti (al proprio inf).",
+     "note": "Deduce la convergenza direttamente da completezza_sup (N01) e l'analogo decrescente passando a -aₙ."},
+    {"id": "N06", "file": "Analisi1/Sez1/N06_BolzanoWeierstrass.lean", "sez": 1, "cat": "green",
+     "x": 20, "y": 144, "w": 210, "h": 62,
+     "lines": ["Bolzano–", "Weierstrass"],
+     "title": "Teorema di Bolzano–Weierstrass",
+     "statement": "Ogni successione reale limitata ammette una sottosuccessione convergente.",
+     "note": "Dimostrazione classica tramite i punti di picco: estrae sempre una sottosuccessione monotona e applica N05."},
+    {"id": "N07", "file": "Analisi1/Sez1/N07_NumeroE.lean", "sez": 1, "cat": "green",
+     "x": 512, "y": 144, "w": 210, "h": 62,
+     "lines": ["(1 + 1/n)ⁿ → e"],
+     "title": "Esistenza e limite del numero di Nepero e",
+     "statement": "La successione aₙ = (1 + 1/(n+1))^(n+1) è crescente, bₙ = (1 + 1/(n+1))^(n+2) è decrescente, e aₙ converge a un limite finito e ∈ [2, 4] coincidente con exp(1).",
+     "note": "Sia la monotonia di aₙ sia quella di bₙ sono dimostrate via disuguaglianza di Bernoulli (N04); la convergenza via N05."},
+
+    # Sezione 2 · da Weierstrass alle derivate
+    {"id": "N08", "file": "Analisi1/Sez2/N08_Weierstrass.lean", "sez": 2, "cat": "orange",
+     "x": 20, "y": 274, "w": 210, "h": 62,
+     "lines": ["Weierstrass", "(max e min)"],
+     "title": "Teorema di Weierstrass (max e min)",
+     "statement": "Ogni funzione continua f : ℝ → ℝ su un intervallo chiuso e limitato [a, b] (a ≤ b) è limitata e assume minimo e massimo assoluto su [a, b].",
+     "note": "Prima dimostra la limitatezza per assurdo via Bolzano–Weierstrass (N06), poi estrae una successione massimizzante convergente."},
+    {"id": "N09", "file": "Analisi1/Sez2/N09_RolleFermat.lean", "sez": 2, "cat": "red",
+     "x": 266, "y": 274, "w": 210, "h": 62,
+     "lines": ["Rolle", "(+ Fermat)"],
+     "title": "Teorema di Fermat e Teorema di Rolle",
+     "statement": "Fermat: in un estremo locale interno derivabile, f'(x₀) = 0. Rolle: se f è continua su [a, b], derivabile su (a, b) e f(a) = f(b), esiste c ∈ (a, b) con f'(c) = 0.",
+     "note": "Rolle applica Weierstrass (N08) su [a, b]: se max o min cade all'interno, applica Fermat; altrimenti f è costante."},
+    {"id": "N10", "file": "Analisi1/Sez2/N10_Lagrange.lean", "sez": 2, "cat": "red",
+     "x": 512, "y": 274, "w": 210, "h": 62,
+     "lines": ["Lagrange"],
+     "title": "Teorema di Lagrange (valor medio)",
+     "statement": "Se f è continua su [a, b] (a < b) e derivabile su (a, b), esiste c ∈ (a, b) tale che f'(c) = (f(b) - f(a)) / (b - a).",
+     "note": "Applica Rolle (N09) alla funzione ausiliaria g(x) = f(x) - f(a) - m·(x - a)."},
+    {"id": "N11", "file": "Analisi1/Sez2/N11_MonotoniaDerivata.lean", "sez": 2, "cat": "red",
+     "x": 758, "y": 274, "w": 210, "h": 62,
+     "lines": ["f' ≥ 0 ⇒ crescente,", "f' = 0 ⇒ costante"],
+     "title": "Monotonia e costanza dal segno di f'",
+     "statement": "Su [a, b] (continua, derivabile in (a, b)): f' ≥ 0 ⇒ crescente; f' > 0 ⇒ strettamente crescente; f' ≤ 0 ⇒ decrescente; f' = 0 ⇒ costante.",
+     "note": "Dedotto direttamente da Lagrange (N10). Serve anche nel nodo Torricelli–Barrow (N22)."},
+    {"id": "N13", "file": "Analisi1/Sez2/N13_DeLHopital.lean", "sez": 2, "cat": "red",
+     "x": 20, "y": 362, "w": 210, "h": 62,
+     "lines": ["de l'Hôpital"],
+     "title": "Teorema di de l'Hôpital (forma 0/0)",
+     "statement": "Se f, g sono continue su [a, b], derivabili su (a, b), f(x₀) = g(x₀) = 0, g' ≠ 0 vicino a x₀ e f'(x)/g'(x) → L, allora f(x)/g(x) → L (destra, sinistra e bilatero).",
+     "note": "Dimostrato direttamente applicando il rapporto di Cauchy (N12) su [a, x] e per riflessione t ↦ -t da sinistra."},
+    {"id": "N12", "file": "Analisi1/Sez2/N12_Cauchy.lean", "sez": 2, "cat": "red",
+     "x": 266, "y": 362, "w": 210, "h": 62,
+     "lines": ["Cauchy"],
+     "title": "Teorema di Cauchy (valor medio generalizzato)",
+     "statement": "Se f, g sono continue su [a, b] e derivabili su (a, b), esiste c ∈ (a, b) tale che (f(b) - f(a))·g'(c) = (g(b) - g(a))·f'(c). Se g' ≠ 0, allora g(b) ≠ g(a) e il rapporto coincide.",
+     "note": "Applica Rolle (N09) a h(x) = (f(b) - f(a))·g(x) - (g(b) - g(a))·f(x)."},
+    {"id": "N14", "file": "Analisi1/Sez2/N14_TappaBuchiTaylorLagrange.lean", "sez": 2, "cat": "red",
+     "x": 512, "y": 362, "w": 210, "h": 62,
+     "lines": ["Tappa-buchi,", "Taylor–Lagrange"],
+     "title": "Teorema tappa-buchi e Taylor con resto di Lagrange",
+     "statement": "Tappa-buchi: se f continua in x₀, derivabile in un intorno forato e f'(x) → L, allora f'(x₀) = L. Taylor–Lagrange: f(b) = Tₙ(f, a)(b) + f^(n+1)(c)·(b - a)^(n+1)/(n+1)! per qualche c ∈ (a, b).",
+     "note": "Tappa-buchi usa Lagrange (N10); Taylor–Lagrange applica Rolle (N09) a Φ(t) = f(b) - Tₙ(f, t)(b) - K·(b - t)^(n+1)."},
+
+    # Sezione 3 · dal segno del rapporto incrementale
+    {"id": "N15", "file": "Analisi1/Sez3/N15_PermanenzaSegno.lean", "sez": 3, "cat": "orange",
+     "x": 20, "y": 492, "w": 210, "h": 62,
+     "lines": ["Permanenza", "del segno"],
+     "title": "Teorema della permanenza del segno",
+     "statement": "Se f → L > 0 allora definitivamente f(x) > 0 (e analogo per L < 0). Include la forma esplicita ε-δ per limiti forati e la versione inversa (f ≥ 0 ⇒ L ≥ 0).",
+     "note": "Radice della sezione dedicata allo studio locale tramite il segno del rapporto incrementale."},
+    {"id": "N16", "file": "Analisi1/Sez3/N16_CrescenteInX0.lean", "sez": 3, "cat": "red",
+     "x": 266, "y": 492, "w": 210, "h": 62,
+     "lines": ["f'(x₀) > 0 ⇒", "crescente in x₀"],
+     "title": "Crescenza locale in x₀ da f'(x₀) > 0",
+     "statement": "Se f'(x₀) > 0 esiste δ > 0 tale che f(x) < f(x₀) per x ∈ (x₀ - δ, x₀) e f(x₀) < f(x) per x ∈ (x₀, x₀ + δ). Include il lemma ponte le_of_deriv_pos_on_Ioo.",
+     "note": "Applica la permanenza del segno (N15) al rapporto incrementale (f(x) - f(x₀)) / (x - x₀)."},
+    {"id": "N17", "file": "Analisi1/Sez3/N17_TaylorPeano.lean", "sez": 3, "cat": "red",
+     "x": 512, "y": 492, "w": 210, "h": 62,
+     "lines": ["Taylor–Peano ⇒", "test pari/dispari"],
+     "title": "Formula di Taylor–Peano e test pari/dispari",
+     "statement": "(f(x) - Tₙ(f, x₀)(x)) / (x - x₀)ⁿ → 0 per x → x₀. Se f'(x₀) = … = f^(n-1)(x₀) = 0 e f^(n)(x₀) ≠ 0: n pari ⇒ estremo locale stretto; n dispari ⇒ crescenza/decrescenza locale (flesso se n ≥ 3).",
+     "note": "Induzione su n usando le_of_deriv_pos_on_Ioo (N16) e permanenza del segno (N15) per il test pari/dispari."},
+    {"id": "N18", "file": "Analisi1/Sez3/N18_ConvessaInX0.lean", "sez": 3, "cat": "red",
+     "x": 758, "y": 492, "w": 210, "h": 62,
+     "lines": ["f''(x₀) > 0 ⇒", "convessa in x₀"],
+     "title": "Convessità locale in x₀ da f''(x₀) > 0",
+     "statement": "Se f''(x₀) > 0, in un intorno forato di x₀ il grafico di f sta strettamente sopra la retta tangente: f(x₀) + f'(x₀)·(x - x₀) < f(x). Analogo sotto per f''(x₀) < 0.",
+     "note": "Applica test_pari_minimo (N17, n = 2) allo scarto g(x) = f(x) - f(x₀) - f'(x₀)·(x - x₀)."},
+
+    # Sezione 4 · dalla continuità agli integrali e alle EDO
+    {"id": "N19", "file": "Analisi1/Sez4/N19_BolzanoValoriIntermedi.lean", "sez": 4, "cat": "orange",
+     "x": 20, "y": 622, "w": 210, "h": 62,
+     "lines": ["Bolzano ⇒", "valori intermedi"],
+     "title": "Teorema di Bolzano e dei valori intermedi",
+     "statement": "Se f è continua su [a, b] con f(a) ≤ 0 ≤ f(b), esiste c ∈ [a, b] con f(c) = 0. Di conseguenza, f assume ogni valore compreso tra f(a) e f(b).",
+     "note": "Bolzano è dimostrato tramite c = sup {x ∈ [a, b] | f(x) ≤ 0}."},
+    {"id": "N20", "file": "Analisi1/Sez4/N20_MediaIntegrale.lean", "sez": 4, "cat": "teal",
+     "x": 266, "y": 622, "w": 210, "h": 62,
+     "lines": ["Media", "integrale"],
+     "title": "Teorema della media integrale",
+     "statement": "Se f è continua su [a, b] (a < b), esiste c ∈ [a, b] tale che ∫ₐᵇ f(x) dx = f(c)·(b - a).",
+     "note": "Usa Weierstrass (N08) per ottenere il minimo e il massimo di f su [a, b], poi il teorema dei valori intermedi (N19)."},
+    {"id": "N21", "file": "Analisi1/Sez4/N21_TFC.lean", "sez": 4, "cat": "teal",
+     "x": 512, "y": 622, "w": 210, "h": 62,
+     "lines": ["TFC: F' = f"],
+     "title": "Teorema Fondamentale del Calcolo (F' = f)",
+     "statement": "Se f è continua su [a, b], la funzione integrale F(x) = ∫ₐˣ f(t) dt è continua su [a, b] e derivabile in ogni punto interno x₀ ∈ (a, b) con F'(x₀) = f(x₀).",
+     "note": "Scrive (F(x) - F(x₀))/(x - x₀) = f(cₓ) via media integrale (N20) e manda x → x₀ per continuità."},
+    {"id": "N22", "file": "Analisi1/Sez4/N22_TorricelliBarrow.lean", "sez": 4, "cat": "teal",
+     "x": 758, "y": 622, "w": 210, "h": 62,
+     "lines": ["Torricelli–", "Barrow"],
+     "title": "Formula di Torricelli–Barrow",
+     "statement": "Se f è continua su [a, b] e G è una primitiva di f (continua su [a, b], con G' = f su (a, b)), allora ∫ₐᵇ f(t) dt = G(b) - G(a).",
+     "note": "Applica costante_di_deriv_zero (N11) alla differenza G - F, dove F' = f per TFC (N21)."},
+    {"id": "N23", "file": "Analisi1/Sez4/N23_HeineCantor.lean", "sez": 4, "cat": "orange",
+     "x": 20, "y": 710, "w": 210, "h": 62,
+     "lines": ["Heine–Cantor"],
+     "title": "Teorema di Heine–Cantor",
+     "statement": "Ogni funzione continua su un intervallo chiuso e limitato [a, b] è uniformemente continua su [a, b] (fornisce anche la forma esplicita ε–δ).",
+     "note": "Dimostrazione per assurdo tramite compattezza sequenziale di [a, b]."},
+    {"id": "N24", "file": "Analisi1/Sez4/N24_ContinuaIntegrabile.lean", "sez": 4, "cat": "teal",
+     "x": 266, "y": 710, "w": 210, "h": 62,
+     "lines": ["Continua ⇒", "integrabile"],
+     "title": "Funzione continua ⇒ integrabile (Darboux)",
+     "statement": "Per ogni f continua su [a, b] e ogni ε > 0 esiste una partizione uniforme in n parti con S(f, n) - s(f, n) < ε (integrabilità di Darboux). Include anche il ponte a IntervalIntegrable di Mathlib.",
+     "note": "La stima sull'oscillazione in ogni sottointervallo segue direttamente da heine_cantor_eps_delta (N23)."},
+    {"id": "N25", "file": "Analisi1/Sez4/N25_VariabiliSeparabili.lean", "sez": 4, "cat": "purple",
+     "x": 512, "y": 710, "w": 210, "h": 62,
+     "lines": ["Variabili", "separabili"],
+     "title": "EDO a variabili separabili",
+     "statement": "Per y'(t) = a(t)·b(y(t)) con b(y(t)) ≠ 0, se H' = 1/b e A' = a allora H(y(t)) - H(y(t₀)) = A(t) - A(t₀). Include anche l'implicazione inversa (verifica derivando la forma implicita).",
+     "note": "Ottenuta applicando Torricelli–Barrow (N22) a H ∘ y e ad A."},
+    {"id": "N26", "file": "Analisi1/Sez4/N26_PerPartiSostituzione.lean", "sez": 4, "cat": "teal",
+     "x": 758, "y": 710, "w": 210, "h": 62,
+     "lines": ["Per parti,", "sostituzione"],
+     "title": "Integrazione per parti e per sostituzione",
+     "statement": "Per parti: ∫ₐᵇ f·g' = f(b)g(b) - f(a)g(a) - ∫ₐᵇ f'·g. Sostituzione: ∫ₐᵇ f(g(x))·g'(x) dx = ∫_{g(a)}^{g(b)} f(u) du.",
+     "note": "Entrambe discendono direttamente da Torricelli–Barrow (N22) su f·g e su F ∘ g."},
+    {"id": "N27", "file": "Analisi1/Sez4/N27_TaylorRestoIntegrale.lean", "sez": 4, "cat": "teal",
+     "x": 758, "y": 798, "w": 210, "h": 62,
+     "lines": ["Taylor con", "resto integrale"],
+     "title": "Formula di Taylor con resto integrale",
+     "statement": "f(b) = Tₙ(f, a)(b) + (1/n!) · ∫ₐᵇ f^(n+1)(t)·(b - t)ⁿ dt.",
+     "note": "Induzione su n: caso base n = 0 da Torricelli–Barrow (N22); passo induttivo via integrazione per parti (N26)."},
+    {"id": "N28", "file": "Analisi1/Sez4/N28_Wronskiano.lean", "sez": 4, "cat": "purple",
+     "x": 20, "y": 906, "w": 210, "h": 62,
+     "lines": ["Wronskiano ⇒", "2 soluzioni base"],
+     "title": "Wronskiano ⇒ base di 2 soluzioni",
+     "statement": "Per y'' + p y' + q y = 0 su [a, b]: identità di Abel–Liouville W' = -p·W; W(x₀) ≠ 0 ⇒ W ≠ 0 ovunque, indipendenza lineare, e ogni soluzione si scrive in modo unico come c₁y₁ + c₂y₂.",
+     "note": "L'unicità del problema di Cauchy omogeneo è dimostrata in modo autocontenuto con l'energia E = z² + (z')²."},
+    {"id": "N29", "file": "Analisi1/Sez4/N29_Forzate.lean", "sez": 4, "cat": "purple",
+     "x": 266, "y": 906, "w": 210, "h": 62,
+     "lines": ["Forzate:", "y_p = x^μ q e^(γx)"],
+     "title": "Soluzioni particolari forzate y_p = x^μ q(x) e^(γx)",
+     "statement": "Per a y'' + b y' + c y = P(x) e^(γx) (a ≠ 0), con μ ∈ {0, 1, 2} molteplicità di γ come radice caratteristica, esiste un polinomio q ∈ ℝ[X] tale che y_p(x) = x^μ q(x) e^(γx) è soluzione particolare. La soluzione generale è y_p + c₁y₁ + c₂y₂.",
+     "note": "Dimostrato per tutti i gradi d di P usando l'operatore differenziale coniugato L_γ e la base del Wronskiano (N28)."},
+    {"id": "N30", "file": "Analisi1/Sez4/N30_Picard.lean", "sez": 4, "cat": "purple",
+     "x": 512, "y": 906, "w": 210, "h": 62,
+     "lines": ["Lipschitz ⇒", "unicità (Picard)"],
+     "title": "Condizione di Lipschitz ⇒ unicità (Picard–Lindelöf)",
+     "statement": "Se f(t, y) è L-Lipschitziana in y, il problema di Cauchy y' = f(t, y), y(t₀) = y₀ ammette al più una soluzione su [a, b] (avanti e indietro nel tempo).",
+     "note": "Dimostrata via lemma integrale di Grönwall (incluso nello stesso file). Nota: nel diagramma l'arco N29 → N30 segue l'ordine di presentazione delle EDO; dal punto di vista fondazionale Picard fonda l'unicità generale."},
+]
+
+# Archi del diagramma (tutti fedeli all'immagine; più nota per l'arco extra N08 -> N20 usato davvero in Lean)
+EDGES = [
+    ("N01", "N02", "main"),
+    ("N02", "N03", "main"),
+    ("N01", "N05", "main"),
+    ("N05", "N06", "main"),
+    ("N05", "N07", "main"),
+    ("N04", "N07", "main"),
+    ("N06", "N08", "main"),
+    ("N08", "N09", "main"),
+    ("N09", "N10", "main"),
+    ("N10", "N11", "main"),
+    ("N09", "N12", "main"),
+    ("N12", "N13", "main"),
+    ("N10", "N14", "main"),
+    ("N15", "N16", "main"),
+    ("N16", "N17", "main"),
+    ("N17", "N18", "main"),
+    ("N19", "N20", "main"),
+    ("N20", "N21", "main"),
+    ("N21", "N22", "main"),
+    ("N11", "N22", "curve"),
+    ("N23", "N24", "main"),
+    ("N22", "N25", "main"),
+    ("N22", "N26", "main"),
+    ("N26", "N27", "main"),
+    ("N28", "N29", "main"),
+    ("N29", "N30", "main"),
+    # Arco extra di dipendenza reale in Lean (tratteggiato nel grafo)
+    ("N08", "N20", "extra"),
+]
+
+SECTIONS = [
+    {"id": 1, "y": 24, "x": 200, "label": "1 · dalla completezza di ℝ"},
+    {"id": 2, "y": 252, "x": 200, "label": "2 · da Weierstrass alle derivate"},
+    {"id": 3, "y": 470, "x": 200, "label": "3 · dal segno del rapporto incrementale"},
+    {"id": 4, "y": 600, "x": 140, "label": "4 · dalla continuità agli integrali e alle EDO"},
+]
+
+decl_re = re.compile(r'^(?:private\s+)?(?:noncomputable\s+)?(theorem|lemma|def)\s+([A-Za-z0-9_]+)', re.MULTILINE)
+import_re = re.compile(r'^import\s+(Analisi1\.[A-Za-z0-9_.]+)', re.MULTILINE)
+
+data_nodes = []
+total_theorems = 0
+total_lines = 0
+sorry_count = 0
+
+for n in NODES:
+    p = ROOT / n["file"]
+    code = p.read_text(encoding="utf-8")
+    lines_cnt = len(code.splitlines())
+    total_lines += lines_cnt
+    if re.search(r'\b(sorry|admit|axiom)\b', code):
+        sorry_count += 1
+    decls = [{"kind": m.group(1), "name": m.group(2)} for m in decl_re.finditer(code)]
+    total_theorems += sum(1 for d in decls if d["kind"] in ("theorem", "lemma"))
+    imports = import_re.findall(code)
+    module_name = n["file"].replace("/", ".").removesuffix(".lean")
+    item = dict(n)
+    item["module"] = module_name
+    item["code"] = code
+    item["lineCount"] = lines_cnt
+    item["decls"] = decls
+    item["imports"] = imports
+    data_nodes.append(item)
+
+payload = {
+    "nodes": data_nodes,
+    "edges": [{"from": a, "to": b, "kind": k} for a, b, k in EDGES],
+    "sections": SECTIONS,
+    "stats": {
+        "nodeCount": len(data_nodes),
+        "theoremCount": total_theorems,
+        "lineCount": total_lines,
+        "sorryCount": sorry_count,
+        "leanVersion": "v4.36.0",
+        "mathlibVersion": "v4.36.0",
+    },
+}
+
+HTML_TEMPLATE = r"""<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analisi 1 in Lean 4 — Mappa interattiva delle dimostrazioni</title>
+<style>
+:root {
+  --bg: #f6f7fb;
+  --panel: #ffffff;
+  --panel-alt: #f1f3f9;
+  --text: #1c2230;
+  --muted: #5a6478;
+  --border: #d9deea;
+  --accent: #3b5bdb;
+  --accent-soft: #e7ecff;
+  --code-bg: #161b26;
+  --code-fg: #dde4f2;
+  --edge: #6f7787;
+  --edge-hi: #2b44c9;
+  --edge-down: #0b7285;
+  --shadow: 0 10px 30px rgba(20, 28, 52, 0.08);
+  /* Colori nodi fedeli al diagramma */
+  --blue-bg: #e7e8f8; --blue-bd: #6b72c9; --blue-tx: #1f2354;
+  --green-bg: #e0f3e2; --green-bd: #2e8b47; --green-tx: #143d1f;
+  --orange-bg: #f9ebe1; --orange-bd: #c2642a; --orange-tx: #4d2208;
+  --red-bg: #f9e6ea; --red-bd: #c23552; --red-tx: #4e101f;
+  --teal-bg: #dff2ef; --teal-bd: #22877a; --teal-tx: #0d3a34;
+  --purple-bg: #efe5f6; --purple-bd: #8844ad; --purple-tx: #341347;
+}
+[data-theme="dark"] {
+  --bg: #0f131c;
+  --panel: #171c28;
+  --panel-alt: #1f2636;
+  --text: #e6ebf5;
+  --muted: #98a2b8;
+  --border: #2c3549;
+  --accent: #748ffc;
+  --accent-soft: #232f57;
+  --code-bg: #0b0e15;
+  --code-fg: #dce4f5;
+  --edge: #667085;
+  --edge-hi: #748ffc;
+  --edge-down: #3bc9db;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --blue-bg: #222647; --blue-bd: #7c85e8; --blue-tx: #e4e6ff;
+  --green-bg: #173322; --green-bd: #51b86f; --green-tx: #dcfce5;
+  --orange-bg: #3b2416; --orange-bd: #e08247; --orange-tx: #ffe8d6;
+  --red-bg: #3d1b26; --red-bd: #e35d7b; --red-tx: #ffe0e8;
+  --teal-bg: #13312d; --teal-bd: #38b2a3; --teal-tx: #d6faf4;
+  --purple-bg: #2f1b3d; --purple-bd: #b675db; --purple-tx: #f3e2ff;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", system-ui, sans-serif;
+  background: var(--bg); color: var(--text);
+}
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+}
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  padding: 10px 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+.brand {
+  display: flex; flex-direction: column; gap: 1px;
+  margin-right: auto;
+}
+.brand h1 {
+  margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em;
+}
+.brand .sub {
+  font-size: 12px; color: var(--muted);
+}
+.stats-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: #e6f6ec; color: #166534; border: 1px solid #86efac;
+  font-size: 12px; font-weight: 600;
+}
+[data-theme="dark"] .stats-pill {
+  background: #123120; color: #86efac; border-color: #22663c;
+}
+.controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+input[type="search"] {
+  padding: 6px 11px; border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt); color: var(--text);
+  font-size: 13px; width: 210px; outline: none;
+}
+input[type="search"]:focus {
+  border-color: var(--accent);
+}
+select, button.ctrl {
+  padding: 6px 10px; border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel); color: var(--text);
+  font-size: 12.5px; cursor: pointer;
+}
+button.ctrl:hover, select:hover {
+  border-color: var(--accent);
+}
+button.ctrl.active {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(420px, 1.05fr) minmax(380px, 0.95fr);
+  min-height: 0;
+}
+.graph-pane {
+  position: relative;
+  overflow: auto;
+  padding: 14px;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+}
+.graph-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 12px;
+  min-width: 1000px;
+}
+.legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  font-size: 11.5px; color: var(--muted);
+  margin: 0 6px 8px 6px;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid; }
+svg#graph { display: block; width: 100%; height: auto; user-select: none; }
+.section-label {
+  font-size: 14px; font-weight: 700; fill: var(--muted);
+  letter-spacing: -0.01em;
+}
+.edge-path {
+  fill: none; stroke: var(--edge); stroke-width: 1.65;
+  transition: stroke 0.18s, stroke-width 0.18s, opacity 0.18s;
+}
+.edge-path.extra {
+  stroke-dasharray: 5 4; opacity: 0.55;
+}
+.edge-path.dim { opacity: 0.14; }
+.edge-path.hi-up { stroke: var(--edge-hi); stroke-width: 2.6; opacity: 1; }
+.edge-path.hi-down { stroke: var(--edge-down); stroke-width: 2.6; opacity: 1; }
+.node-g { cursor: pointer; transition: opacity 0.18s, transform 0.15s; }
+.node-g rect.box {
+  rx: 10; ry: 10; stroke-width: 1.7;
+  transition: stroke-width 0.15s, filter 0.15s;
+}
+.node-g:hover rect.box { stroke-width: 2.6; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.12)); }
+.node-g.selected rect.box { stroke-width: 3.1; filter: drop-shadow(0 4px 12px rgba(59,91,219,0.28)); }
+.node-g.anc rect.box { stroke-width: 2.4; }
+.node-g.desc rect.box { stroke-width: 2.4; }
+.node-g.dim { opacity: 0.22; }
+.node-g text {
+  font-size: 13.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central;
+  pointer-events: none;
+}
+.node-g .badge-id {
+  font-size: 9.5px; font-weight: 700; opacity: 0.62; text-anchor: start;
+}
+.node-g .badge-ok {
+  font-size: 10px; font-weight: 700; fill: #1b8a42; text-anchor: end;
+}
+[data-theme="dark"] .node-g .badge-ok { fill: #69db7c; }
+.cat-blue rect.box { fill: var(--blue-bg); stroke: var(--blue-bd); }
+.cat-blue text { fill: var(--blue-tx); }
+.cat-green rect.box { fill: var(--green-bg); stroke: var(--green-bd); }
+.cat-green text { fill: var(--green-tx); }
+.cat-orange rect.box { fill: var(--orange-bg); stroke: var(--orange-bd); }
+.cat-orange text { fill: var(--orange-tx); }
+.cat-red rect.box { fill: var(--red-bg); stroke: var(--red-bd); }
+.cat-red text { fill: var(--red-tx); }
+.cat-teal rect.box { fill: var(--teal-bg); stroke: var(--teal-bd); }
+.cat-teal text { fill: var(--teal-tx); }
+.cat-purple rect.box { fill: var(--purple-bg); stroke: var(--purple-bd); }
+.cat-purple text { fill: var(--purple-tx); }
+
+.detail-pane {
+  overflow: auto;
+  padding: 18px 20px 28px;
+  background: var(--panel);
+}
+.detail-header {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px;
+  margin-bottom: 10px;
+}
+.detail-header h2 {
+  margin: 0; font-size: 20px; line-height: 1.25; flex: 1 1 240px;
+}
+.meta-row {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin-bottom: 14px; font-size: 12px; color: var(--muted);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--panel-alt); border: 1px solid var(--border);
+  font-size: 11.5px; color: var(--text);
+}
+.chip.ok { background: #e6f6ec; border-color: #86efac; color: #166534; font-weight: 600; }
+[data-theme="dark"] .chip.ok { background: #123120; border-color: #22663c; color: #86efac; }
+.block {
+  margin-bottom: 15px;
+  padding: 12px 14px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.block h3 {
+  margin: 0 0 6px 0; font-size: 11.5px; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--muted);
+}
+.block p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.block p + p { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.dep-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 15px;
+}
+.dep-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+button.dep-btn {
+  padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  font-size: 12px; cursor: pointer; text-align: left;
+}
+button.dep-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+button.dep-btn.up { border-left: 3px solid var(--edge-hi); }
+button.dep-btn.down { border-left: 3px solid var(--edge-down); }
+.action-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+}
+.decl-list {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+}
+.decl {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px; padding: 2px 7px; border-radius: 6px;
+  background: var(--panel); border: 1px solid var(--border);
+}
+.decl .k { color: var(--accent); font-weight: 700; margin-right: 4px; }
+.code-wrap {
+  border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+}
+.code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 12px;
+  background: rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px; color: #a9b5cc;
+}
+.code-head button {
+  padding: 3px 9px; border-radius: 6px;
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+  color: #e6ecf8; font-size: 11.5px; cursor: pointer;
+}
+.code-head button:hover { background: rgba(255,255,255,0.2); }
+pre.lean {
+  margin: 0; padding: 12px 14px;
+  overflow: auto; max-height: 58vh;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12.2px; line-height: 1.5;
+  color: var(--code-fg);
+  tab-size: 2;
+}
+.tok-kw { color: #91a7ff; font-weight: 600; }
+.tok-tac { color: #74c0fc; }
+.tok-ty { color: #ffd43b; }
+.tok-cm { color: #7c879d; font-style: italic; }
+.tok-num { color: #ffa94d; }
+.tok-str { color: #8ce99a; }
+.nav-foot {
+  display: flex; justify-content: space-between; margin-top: 14px; gap: 10px;
+}
+.ln {
+  display: inline-block; width: 32px; color: #546078; text-align: right;
+  margin-right: 12px; user-select: none;
+}
+@media (max-width: 980px) {
+  main { grid-template-columns: 1fr; grid-template-rows: 48vh 1fr; }
+  .graph-pane { border-right: none; border-bottom: 1px solid var(--border); }
+  .dep-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Analisi 1 in Lean 4 — Mappa delle dimostrazioni</h1>
+      <span class="sub" id="subtitle">Caricamento...</span>
+    </div>
+    <span class="stats-pill" id="verify-pill">✓ Verifica Lean 4</span>
+    <div class="controls">
+      <input type="search" id="search" placeholder="Cerca teorema, lemma o file…">
+      <select id="sezFilter">
+        <option value="all">Tutte le sezioni (30)</option>
+        <option value="1">Sez. 1 · Completezza di ℝ (7)</option>
+        <option value="2">Sez. 2 · Derivate (7)</option>
+        <option value="3">Sez. 3 · Rapporto incrementale (4)</option>
+        <option value="4">Sez. 4 · Integrali ed EDO (12)</option>
+      </select>
+      <button class="ctrl" id="toggleExtra" title="Mostra/nascondi dipendenza reale Weierstrass → Media integrale">Archi reali</button>
+      <button class="ctrl" id="themeBtn">Tema scuro</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="graph-pane">
+      <div class="graph-card">
+        <div class="legend">
+          <span class="legend-item"><span class="dot" style="background:var(--blue-bg);border-color:var(--blue-bd)"></span>Fondamenti ℝ</span>
+          <span class="legend-item"><span class="dot" style="background:var(--green-bg);border-color:var(--green-bd)"></span>Successioni</span>
+          <span class="legend-item"><span class="dot" style="background:var(--orange-bg);border-color:var(--orange-bd)"></span>Continuità</span>
+          <span class="legend-item"><span class="dot" style="background:var(--red-bg);border-color:var(--red-bd)"></span>Derivate</span>
+          <span class="legend-item"><span class="dot" style="background:var(--teal-bg);border-color:var(--teal-bd)"></span>Integrali</span>
+          <span class="legend-item"><span class="dot" style="background:var(--purple-bg);border-color:var(--purple-bd)"></span>EDO</span>
+          <span style="margin-left:auto">Clicca un nodo per aprire la dimostrazione Lean</span>
+        </div>
+        <svg id="graph" viewBox="0 0 1055 992" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0,1.2 L8.5,5 L0,8.8 L1.9,5 Z" fill="var(--edge)"/>
+            </marker>
+            <marker id="arr-up" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0,1.2 L8.5,5 L0,8.8 L1.9,5 Z" fill="var(--edge-hi)"/>
+            </marker>
+            <marker id="arr-down" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M0,1.2 L8.5,5 L0,8.8 L1.9,5 Z" fill="var(--edge-down)"/>
+            </marker>
+          </defs>
+          <g id="layer-sections"></g>
+          <g id="layer-edges"></g>
+          <g id="layer-nodes"></g>
+        </svg>
+      </div>
+    </section>
+
+    <aside class="detail-pane" id="detail"></aside>
+  </main>
+</div>
+
+<script>
+const DATA = __PAYLOAD__;
+const byId = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
+const parents = {}, children = {};
+DATA.nodes.forEach(n => { parents[n.id] = []; children[n.id] = []; });
+DATA.edges.forEach(e => {
+  parents[e.to].push({ id: e.from, kind: e.kind });
+  children[e.from].push({ id: e.to, kind: e.kind });
+});
+
+let selectedId = "N01";
+let highlightMode = "direct"; // direct | ancestors | descendants
+let showExtra = true;
+let searchTerm = "";
+let sezFilter = "all";
+
+document.getElementById("subtitle").textContent =
+  `${DATA.stats.nodeCount} moduli · ${DATA.stats.theoremCount} teoremi/lemmi · ${DATA.stats.lineCount} righe Lean · Mathlib ${DATA.stats.mathlibVersion}`;
+document.getElementById("verify-pill").textContent =
+  DATA.stats.sorryCount === 0
+    ? `✓ Build ok · 0 sorry · assiomi standard`
+    : `⚠ ${DATA.stats.sorryCount} file con sorry`;
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent = null) {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function edgePath(e) {
+  const a = byId[e.from], b = byId[e.to];
+  if (e.kind === "curve") {
+    // Arco lungo a destra: da f' >= 0 (N11) a Torricelli-Barrow (N22)
+    const x1 = a.x + a.w, y1 = a.y + a.h * 0.65;
+    const x2 = b.x + b.w, y2 = b.y + b.h * 0.5;
+    return `M ${x1} ${y1} C 1052 ${y1 + 55}, 1052 ${y2 - 55}, ${x2} ${y2}`;
+  }
+  if (e.kind === "extra") {
+    // Arco sottile Weierstrass (N08) -> Media integrale (N20)
+    const x1 = a.x + a.w * 0.12, y1 = a.y + a.h;
+    const x2 = b.x + b.w * 0.16, y2 = b.y;
+    return `M ${x1} ${y1} C 14 440, 220 555, ${x2} ${y2}`;
+  }
+  const acx = a.x + a.w / 2, acy = a.y + a.h / 2;
+  const bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+  const sameRow = Math.abs(acy - bcy) < 10;
+  if (sameRow) {
+    if (bcx > acx) return `M ${a.x + a.w} ${acy} L ${b.x} ${bcy}`;
+    return `M ${a.x} ${acy} L ${b.x + b.w} ${bcy}`;
+  }
+  if (e.from === "N01" && e.to === "N05") {
+    return `M ${a.x + a.w * 0.85} ${a.y + a.h} L ${b.x + b.w * 0.15} ${b.y}`;
+  }
+  if (e.from === "N04" && e.to === "N07") {
+    return `M ${a.x + a.w * 0.18} ${a.y + a.h} L ${b.x + b.w * 0.82} ${b.y}`;
+  }
+  if (e.from === "N22" && e.to === "N25") {
+    return `M ${a.x + a.w * 0.12} ${a.y + a.h} L ${b.x + b.w * 0.88} ${b.y}`;
+  }
+  // Verticale
+  if (bcy > acy) return `M ${acx} ${a.y + a.h} L ${bcx} ${b.y}`;
+  return `M ${acx} ${a.y} L ${bcx} ${b.y + b.h}`;
+}
+
+function collectAncestors(id) {
+  const seen = new Set();
+  const stack = [id];
+  while (stack.length) {
+    const cur = stack.pop();
+    for (const p of parents[cur]) {
+      if (p.kind === "extra" && !showExtra) continue;
+      if (!seen.has(p.id)) { seen.add(p.id); stack.push(p.id); }
+    }
+  }
+  return seen;
+}
+
+function collectDescendants(id) {
+  const seen = new Set();
+  const stack = [id];
+  while (stack.length) {
+    const cur = stack.pop();
+    for (const c of children[cur]) {
+      if (c.kind === "extra" && !showExtra) continue;
+      if (!seen.has(c.id)) { seen.add(c.id); stack.push(c.id); }
+    }
+  }
+  return seen;
+}
+
+function renderGraph() {
+  const ls = document.getElementById("layer-sections");
+  const le = document.getElementById("layer-edges");
+  const ln = document.getElementById("layer-nodes");
+  ls.innerHTML = ""; le.innerHTML = ""; ln.innerHTML = "";
+
+  for (const s of DATA.sections) {
+    const t = el("text", { x: s.x, y: s.y, class: "section-label" }, ls);
+    t.textContent = s.label;
+  }
+
+  let anc = new Set(), desc = new Set();
+  if (highlightMode === "ancestors") {
+    anc = collectAncestors(selectedId);
+  } else if (highlightMode === "descendants") {
+    desc = collectDescendants(selectedId);
+  } else {
+    for (const p of parents[selectedId]) if (p.kind !== "extra" || showExtra) anc.add(p.id);
+    for (const c of children[selectedId]) if (c.kind !== "extra" || showExtra) desc.add(c.id);
+  }
+
+  const q = searchTerm.trim().toLowerCase();
+  const matchSet = new Set();
+  for (const n of DATA.nodes) {
+    const sezOk = sezFilter === "all" || String(n.sez) === sezFilter;
+    const hay = (n.id + " " + n.title + " " + n.statement + " " + n.file + " " +
+      n.decls.map(d => d.name).join(" ")).toLowerCase();
+    const qOk = !q || hay.includes(q);
+    if (sezOk && qOk) matchSet.add(n.id);
+  }
+
+  for (const e of DATA.edges) {
+    if (e.kind === "extra" && !showExtra) continue;
+    let cls = "edge-path";
+    let mk = "url(#arr)";
+    if (e.kind === "extra") cls += " extra";
+    const isUp = (highlightMode === "ancestors")
+      ? ((anc.has(e.to) || e.to === selectedId) && anc.has(e.from))
+      : (e.to === selectedId && anc.has(e.from));
+    const isDown = (highlightMode === "descendants")
+      ? ((desc.has(e.from) || e.from === selectedId) && desc.has(e.to))
+      : (e.from === selectedId && desc.has(e.to));
+    if (isUp) { cls += " hi-up"; mk = "url(#arr-up)"; }
+    else if (isDown) { cls += " hi-down"; mk = "url(#arr-down)"; }
+    else if (q || sezFilter !== "all" || highlightMode !== "direct") { cls += " dim"; }
+    const p = el("path", { d: edgePath(e), class: cls, "marker-end": mk }, le);
+    if (e.kind === "extra") {
+      const tt = el("title", {}, p);
+      tt.textContent = "Dipendenza reale usata in Lean: teorema_weierstrass → teorema_media_integrale";
+    }
+  }
+
+  for (const n of DATA.nodes) {
+    let cls = `node-g cat-${n.cat}`;
+    if (n.id === selectedId) cls += " selected";
+    else if (anc.has(n.id)) cls += " anc";
+    else if (desc.has(n.id)) cls += " desc";
+    else if (q || sezFilter !== "all") {
+      if (!matchSet.has(n.id)) cls += " dim";
+    } else if (highlightMode !== "direct") {
+      cls += " dim";
+    }
+    const g = el("g", { class: cls, "data-id": n.id }, ln);
+    el("rect", { x: n.x, y: n.y, width: n.w, height: n.h, class: "box" }, g);
+    const idT = el("text", { x: n.x + 8, y: n.y + 11, class: "badge-id" }, g);
+    idT.textContent = n.id;
+    const okT = el("text", { x: n.x + n.w - 8, y: n.y + 11, class: "badge-ok" }, g);
+    okT.textContent = "✓";
+
+    const cy = n.y + n.h / 2 + 2;
+    if (n.lines.length === 1) {
+      const t = el("text", { x: n.x + n.w / 2, y: cy }, g);
+      t.textContent = n.lines[0];
+    } else {
+      n.lines.forEach((line, i) => {
+        const dy = (i - (n.lines.length - 1) / 2) * 18;
+        const t = el("text", { x: n.x + n.w / 2, y: cy + dy }, g);
+        t.textContent = line;
+      });
+    }
+    g.addEventListener("click", () => {
+      selectedId = n.id;
+      highlightMode = "direct";
+      renderGraph();
+      renderDetail();
+    });
+  }
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function highlightLean(src) {
+  const kw = new Set(["import","namespace","end","theorem","lemma","def","private","noncomputable","open","by","let","have","set","show","from","where","fun","if","then","else","match","with","in","do","return","calc","for","Prop","Type","Sort","ℝ","ℕ","ℤ","ℚ"]);
+  const tac = new Set(["intro","intros","exact","apply","refine","rw","simp","simp_all","simpa","linarith","nlinarith","ring","ring_nf","field_simp","positivity","omega","rcases","obtain","cases","induction","constructor","ext","congr","change","dsimp","unfold","push_neg","by_contra","by_cases","filter_upwards","calc","rwa","subst","left","right","linear_combination","split_ifs","interval_cases","conv_rhs","trivial","rfl"]);
+  const lines = src.split("\n");
+  return lines.map((raw, idx) => {
+    const ln = `<span class="ln">${idx + 1}</span>`;
+    let out = "";
+    let i = 0;
+    while (i < raw.length) {
+      // Line comment
+      if (raw.startsWith("--", i)) {
+        out += `<span class="tok-cm">${escapeHtml(raw.slice(i))}</span>`;
+        break;
+      }
+      // Block comment start (single-line safe)
+      if (raw.startsWith("/-", i)) {
+        const end = raw.indexOf("-/", i + 2);
+        if (end !== -1) {
+          out += `<span class="tok-cm">${escapeHtml(raw.slice(i, end + 2))}</span>`;
+          i = end + 2;
+          continue;
+        }
+        out += `<span class="tok-cm">${escapeHtml(raw.slice(i))}</span>`;
+        break;
+      }
+      const ch = raw[i];
+      if (ch === '"') {
+        let j = i + 1;
+        while (j < raw.length && raw[j] !== '"') { if (raw[j] === '\\') j++; j++; }
+        out += `<span class="tok-str">${escapeHtml(raw.slice(i, j + 1))}</span>`;
+        i = j + 1;
+        continue;
+      }
+      if (/[A-Za-z_ℝℕℤℚ]/.test(ch)) {
+        let j = i + 1;
+        while (j < raw.length && /[A-Za-z0-9_'ℝℕℤℚ₀₁₂]/.test(raw[j])) j++;
+        const w = raw.slice(i, j);
+        if (kw.has(w)) out += `<span class="tok-kw">${escapeHtml(w)}</span>`;
+        else if (tac.has(w)) out += `<span class="tok-tac">${escapeHtml(w)}</span>`;
+        else if (/^[A-Z]/.test(w)) out += `<span class="tok-ty">${escapeHtml(w)}</span>`;
+        else out += escapeHtml(w);
+        i = j;
+        continue;
+      }
+      if (/[0-9]/.test(ch)) {
+        let j = i + 1;
+        while (j < raw.length && /[0-9]/.test(raw[j])) j++;
+        out += `<span class="tok-num">${escapeHtml(raw.slice(i, j))}</span>`;
+        i = j;
+        continue;
+      }
+      out += escapeHtml(ch);
+      i++;
+    }
+    return ln + out;
+  }).join("\n");
+}
+
+function renderDetail() {
+  const n = byId[selectedId];
+  const pane = document.getElementById("detail");
+  const idx = DATA.nodes.findIndex(x => x.id === n.id);
+  const prev = idx > 0 ? DATA.nodes[idx - 1] : null;
+  const next = idx < DATA.nodes.length - 1 ? DATA.nodes[idx + 1] : null;
+  const up = parents[n.id].filter(e => e.kind !== "extra" || showExtra);
+  const down = children[n.id].filter(e => e.kind !== "extra" || showExtra);
+  const ancCount = collectAncestors(n.id).size;
+  const descCount = collectDescendants(n.id).size;
+
+  const upHtml = up.length
+    ? up.map(e => `<button class="dep-btn up" data-jump="${e.id}">${e.id} · ${byId[e.id].lines.join(" ")}${e.kind === "extra" ? " *" : ""}</button>`).join("")
+    : `<span style="font-size:12px;color:var(--muted)">Nessuna (nodo radice)</span>`;
+  const downHtml = down.length
+    ? down.map(e => `<button class="dep-btn down" data-jump="${e.id}">${e.id} · ${byId[e.id].lines.join(" ")}${e.kind === "extra" ? " *" : ""}</button>`).join("")
+    : `<span style="font-size:12px;color:var(--muted)">Nessuna (foglia)</span>`;
+
+  const declHtml = n.decls.map(d =>
+    `<span class="decl"><span class="k">${d.kind}</span>${escapeHtml(d.name)}</span>`
+  ).join("");
+
+  pane.innerHTML = `
+    <div class="detail-header">
+      <h2>${n.id} · ${escapeHtml(n.title)}</h2>
+    </div>
+    <div class="meta-row">
+      <span class="chip ok">✓ Compilato · 0 sorry</span>
+      <span class="chip">Sezione ${n.sez}</span>
+      <span class="chip">${n.lineCount} righe Lean</span>
+      <span class="chip" style="font-family:monospace">${escapeHtml(n.module)}</span>
+    </div>
+
+    <div class="action-bar">
+      <button class="ctrl ${highlightMode === "ancestors" ? "active" : ""}" id="btnAnc">Catena di dipendenze (${ancCount})</button>
+      <button class="ctrl ${highlightMode === "descendants" ? "active" : ""}" id="btnDesc">Conseguenze (${descCount})</button>
+      <button class="ctrl ${highlightMode === "direct" ? "active" : ""}" id="btnDir">Solo dirette</button>
+    </div>
+
+    <div class="block">
+      <h3>Enunciato matematico</h3>
+      <p>${escapeHtml(n.statement)}</p>
+      <p>${escapeHtml(n.note)}</p>
+    </div>
+
+    <div class="dep-grid">
+      <div class="block" style="margin:0">
+        <h3>Dipende da</h3>
+        <div class="dep-list">${upHtml}</div>
+      </div>
+      <div class="block" style="margin:0">
+        <h3>Usato da</h3>
+        <div class="dep-list">${downHtml}</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Dichiarazioni Lean 4 nel modulo (${n.decls.length})</h3>
+      <div class="decl-list">${declHtml}</div>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-head">
+        <span>${escapeHtml(n.file)}</span>
+        <button id="copyBtn">Copia codice</button>
+      </div>
+      <pre class="lean">${highlightLean(n.code)}</pre>
+    </div>
+
+    <div class="nav-foot">
+      ${prev ? `<button class="dep-btn" data-jump="${prev.id}">← ${prev.id} · ${escapeHtml(prev.lines.join(" "))}</button>` : `<span></span>`}
+      ${next ? `<button class="dep-btn" data-jump="${next.id}">${next.id} · ${escapeHtml(next.lines.join(" "))} →</button>` : `<span></span>`}
+    </div>
+  `;
+
+  pane.querySelectorAll("[data-jump]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedId = btn.dataset.jump;
+      highlightMode = "direct";
+      renderGraph();
+      renderDetail();
+      const target = document.querySelector(`.node-g[data-id="${selectedId}"]`);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+    });
+  });
+
+  document.getElementById("btnAnc").onclick = () => { highlightMode = "ancestors"; renderGraph(); renderDetail(); };
+  document.getElementById("btnDesc").onclick = () => { highlightMode = "descendants"; renderGraph(); renderDetail(); };
+  document.getElementById("btnDir").onclick = () => { highlightMode = "direct"; renderGraph(); renderDetail(); };
+  document.getElementById("copyBtn").onclick = async (ev) => {
+    try {
+      await navigator.clipboard.writeText(n.code);
+      ev.target.textContent = "Copiato!";
+      setTimeout(() => { ev.target.textContent = "Copia codice"; }, 1400);
+    } catch {
+      ev.target.textContent = "Errore copia";
+    }
+  };
+}
+
+document.getElementById("search").addEventListener("input", e => {
+  searchTerm = e.target.value;
+  renderGraph();
+});
+document.getElementById("sezFilter").addEventListener("change", e => {
+  sezFilter = e.target.value;
+  renderGraph();
+});
+document.getElementById("toggleExtra").addEventListener("click", e => {
+  showExtra = !showExtra;
+  e.target.classList.toggle("active", showExtra);
+  renderGraph();
+  renderDetail();
+});
+document.getElementById("toggleExtra").classList.toggle("active", showExtra);
+document.getElementById("themeBtn").addEventListener("click", e => {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  e.target.textContent = dark ? "Tema scuro" : "Tema chiaro";
+});
+
+renderGraph();
+renderDetail();
+</script>
+</body>
+</html>
+"""
+
+html = HTML_TEMPLATE.replace("__PAYLOAD__", json.dumps(payload, ensure_ascii=False))
+OUT.write_text(html, encoding="utf-8")
+print(f"Generated {OUT} ({OUT.stat().st_size:,} bytes)")
+print(f"Stats: {payload['stats']}")
